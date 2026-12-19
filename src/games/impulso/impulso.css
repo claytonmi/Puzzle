@@ -1,0 +1,141 @@
+.launchClub{--edge:#eb7338;background:linear-gradient(132deg,#ff9261,#ffe6a5)}
+#impulse{--ice:#77f3df;--sun:#ffbd56;--glass:#0b1826e6;--border:1px solid #d5efff36;--pad:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));position:fixed;inset:0;color:#f6fbff;background:#071320;font:600 clamp(12px,1.58vw,16px)/1.32 system-ui,sans-serif;overflow:hidden;touch-action:none;font-variant-numeric:tabular-nums}
+#impulse *{box-sizing:border-box}
+#impulse button,#impulse select{min-height:40px;background:#1b3042;border:var(--border);border-radius:10px;font:700 1em system-ui;color:inherit;cursor:pointer;padding:6px 12px;touch-action:manipulation}
+#impulse button:disabled{opacity:.63;cursor:default}
+#impulse button:active{filter:brightness(1.2)}
+#impulse .ipGold{background:linear-gradient(#ffd47c,#ffaa36);color:#261d12;border-color:#ffe5a0;box-shadow:inset 0 -3px #d98725,0 4px 16px #fb9e2826}
+#ipWorld,#ipShop,#ipHUD,#ipModal,#ipRotate{position:absolute;inset:0;width:100%;height:100%}
+#ipWorld{touch-action:none}
+#ipTop{position:absolute;top:max(10px,env(safe-area-inset-top));left:var(--pad);display:flex;align-items:center;gap:10px;z-index:3}
+#impulse #ipTop button{background:var(--glass);width:42px;font-size:18px;padding:0}
+#ipTop strong{font-size:1.3em;letter-spacing:.085em;font-weight:900;font-style:italic;text-shadow:0 2px 8px #020913}
+#ipTop em{color:var(--sun)}
+#impulseFps{background:#091621cd;font-size:11px;border-radius:6px}
+#ipShop,#ipHUD{pointer-events:none}
+#ipShop{background:linear-gradient(90deg,#04132120,transparent 28%,#07111c44 50%,#06141fff)}
+#ipHUD button,#ipStick,#ipBench,#ipRoute select{pointer-events:auto}
+#ipRoute{position:absolute;left:var(--pad);bottom:var(--pad);display:grid;gap:4px;text-shadow:0 2px 4px black;width:min(43vw,380px)}
+#impulse #ipMap{background:var(--glass);font-size:1.08em;color:white;border-left:4px solid var(--sun);padding:5px 10px;max-width:100%}
+#ipMeta{font-size:.95em}
+#ipRoute small{color:#d3e9f4}
+#ipBench{position:absolute;right:var(--pad);top:50%;transform:translateY(-50%);width:min(49%,515px);background:linear-gradient(150deg,#182b3af7,#091725fa);padding:clamp(12px,3vh,26px);border:var(--border);border-radius:20px;box-shadow:0 20px 60px #0005;display:flex;flex-direction:column;gap:clamp(6px,1.95vh,18px);max-height:calc(100% - 20px);overflow-y:auto;touch-action:pan-y}
+#ipBench>*{flex-shrink:0}
+#impulse h2{margin:0;font-size:1.68em;letter-spacing:-.04em}
+.ipRow{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#ipCash{color:var(--sun);font-size:1.24em;font-weight:800}
+#ipTabs,#ipTiers{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#ipTiers{grid-template-columns:clamp(34px,5vw,46px) 1fr 2.6fr 1fr clamp(34px,5vw,46px);align-items:center;touch-action:pan-y;user-select:none}
+#ipTabs button,#ipTiers button{min-width:0;padding:3px 0;font-size:.93em;color:#c3d2e2}
+#ipTabs button{display:grid;place-items:center;gap:2px;border-radius:8px}
+#ipTabs svg{width:24px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+#ipTabs button[aria-pressed=true],#ipTiers button[aria-current]{background:#125057;border:1px solid var(--ice);color:var(--ice)}
+#ipTiers button{touch-action:pan-y;white-space:nowrap;font-variant-numeric:tabular-nums}
+#ipTiers #ipSelected{font-size:1em;cursor:grab;background:linear-gradient(#165c61,#104249)}
+#ipTiers #ipSelected:active{cursor:grabbing}
+#ipTiers #ipPrev,#ipTiers #ipNext{font-size:1.7em;line-height:1;color:var(--sun)}
+#ipTiers #ipBefore,#ipTiers #ipAfter{background:#122433;border-color:#bdebff26}
+#ipPart{font-size:1.12em}
+#ipStatus,#ipSlotLine{font-size:.94em;color:#c0d2de}
+#ipCompare{color:var(--ice);font-weight:750;min-height:1.4em}
+.ipTrack{background:#a4cee52c;border-radius:10px;overflow:hidden;height:6px}
+.ipTrack i{display:block;background:var(--ice);height:100%;border-radius:10px}
+#ipBench .ipTrack{margin-top:-3px}
+#impulse #ipBuy{background:#153b43;color:var(--ice);border-color:#52dace70}
+#ipBench label{display:flex;gap:5px;align-items:center;cursor:pointer}
+#ipEco{accent-color:var(--ice);width:16px;height:16px}
+#impulse #ipPlay{min-width:55%}
+#ipModal,#ipRotate{display:grid;place-items:center;z-index:6;background:#030b16ad;padding:10px}
+#ipModal article{padding:20px;border-radius:20px;background:#0e2031;border:var(--border);max-width:min(490px,90%);max-height:100%;overflow:auto;text-align:center;touch-action:pan-y}
+#ipTag{color:var(--ice);font-size:.9em;letter-spacing:.1em;text-transform:uppercase}
+#ipModal h2{margin-top:6px}
+#ipDetail{white-space:pre-line;color:#d4e3eb;line-height:1.55}
+#ipActions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+#impulse:has(#ipHUD:not([hidden])) #ipTop strong{display:none}
+#ipHUD{--size:clamp(98px,31vh,172px);text-shadow:0 1px 4px #061320}
+#ipStrip,#ipData,#ipHint,#ipFuel{position:absolute;background:var(--glass);border:var(--border);border-radius:12px;padding:8px 13px}
+#ipStrip{left:50%;transform:translateX(-50%)}
+#ipStrip{top:10px;width:min(42%,440px);display:grid;gap:4px}
+#ipPct,#ipTank{color:var(--ice)}
+#ipRouteInfo{font-size:.9em;color:#ffda8c}
+#ipData{right:var(--pad);top:10px;display:grid;text-align:right;gap:2px}
+#ipSpeed{font-size:1.28em}
+#ipFuel{top:58px;left:var(--pad);width:min(25%,190px);font-size:.91em;display:grid;gap:6px}
+#ipGauge{background:linear-gradient(90deg,#fb752c,#ffce60)}
+#ipHint{top:112px;left:var(--pad);width:min(25%,190px);text-align:center;border-color:#ffc15288;font-size:.96em}
+#ipHint:empty{display:none}
+#impulse #ipGas,#ipStick{position:absolute;width:var(--size);height:var(--size);bottom:max(5vh,env(safe-area-inset-bottom));border-radius:50%;touch-action:none;display:grid;place-content:center;justify-items:center;user-select:none}
+#impulse #ipGas{left:max(5vw,var(--pad));background:radial-gradient(#a43e15eb,#662418df 65%,#281312db 66%);box-shadow:0 4px 24px #51160480,inset 0 0 0 5px #ff9a4736;border:2px solid #ffb76e;text-transform:uppercase;font-size:.9em;letter-spacing:.035em}
+#ipGas svg{width:calc(var(--size)*.36);color:#ffbc56}
+#impulse #ipGas.on{background:radial-gradient(#ffbc41,#dd4714 68%,#602014 70%);box-shadow:0 0 30px #ff6e21bd}
+#ipGas.on svg{color:#fff}
+#ipStick{right:max(5vw,var(--pad));background:radial-gradient(#092333ba 60%,#05151ce0 62%),linear-gradient(transparent 49%,#fff6 50%,transparent 51%),linear-gradient(90deg,transparent 49%,#fff6 50%,transparent 51%);border:2px solid #b4fffcac;box-shadow:0 6px 19px #05112170}
+#ipStick i{display:block;width:calc(var(--size)*.44);aspect-ratio:1;border:2px solid #bafff4;border-radius:50%;background:radial-gradient(ellipse at 35% 20%,#78dfcc,#267d83 60%,#12535c);box-shadow:0 5px 12px #0009}
+#ipMark{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;color:#ffebbd}
+#ipMark i{width:23px;height:23px;border:3px solid #ffba46;transform:rotate(45deg);box-shadow:0 0 0 1px #321711,inset 0 0 0 1px #321711}
+#ipMark span{margin-top:7px;white-space:nowrap;padding:2px 6px;background:#301709e0;font-size:11px;border-radius:5px}
+#ipRotate{display:none}
+@media(orientation:portrait){
+ #ipRotate{display:flex;flex-direction:column;justify-content:center;gap:12px;background:radial-gradient(#16364d,#071622);text-align:center}
+ #ipRotate span{font-size:4em;color:var(--sun)}
+ #ipRotate b{font-size:1.5em}
+}
+@media(max-height:450px){
+ #ipBench{gap:6px;padding:11px 13px}
+ #ipBench button{min-height:35px}
+ #ipTabs button{min-height:47px}
+ #ipBench h2{font-size:1.46em}
+ #ipRoute{font-size:12px}
+}
+@media(max-width:710px) and (orientation:landscape){
+ #ipBench{padding:9px;width:51%;font-size:11px;gap:5px}
+ #ipTabs,#ipTiers{gap:2px}
+ #ipTabs button{font-size:9px}
+ #ipStrip{width:38%;font-size:11px}
+ #ipTop{gap:3px}
+ #ipTop button{max-width:32px}
+ #ipRoute{width:40vw}
+ #ipHint,#ipFuel{font-size:11px;padding:6px}
+ #ipHint{top:103px}
+}
+#ipAim{position:absolute;left:50%;transform:translate(-50%,-50%);border-radius:50%;width:13px;height:13px;border:2px solid white;filter:drop-shadow(0 1px 2px #102333)}
+#ipAim::before,#ipAim::after{content:"";position:absolute;top:4px;width:11px;height:2px;background:white}
+#ipAim::before{right:14px}
+#ipAim::after{left:14px}
+#ipMark span{position:absolute;top:100%}
+#ipKeys{display:none}
+#ipBench #ipNight{display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 9px;min-height:32px;font-size:.9em;border-radius:16px}
+#ipNight svg{width:1.25em;height:1.25em;color:var(--sun)}
+#ipBench #ipNight[aria-pressed=true]{opacity:1;background:#eff6ff;color:#111e2b}
+#ipNight[aria-pressed=true] svg{color:inherit}
+#ipSensor{display:none}
+.ipNight #ipSensor{display:block;background:#eee;color:#111;font:800 .85em/1.6 monospace;letter-spacing:.1em;border-radius:3px;text-shadow:none;text-align:center;margin-top:4px}
+.ipNight #ipShop{background:linear-gradient(90deg,#0001,transparent 28%,#0003 50%,#06141fff)}
+.ipNight #ipMeta,.ipNight #ipRoute small{width:fit-content;max-width:100%;background:#000b;border-radius:4px;padding:0 4px;color:white}
+.ipNight #ipHUD::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 48%,#0008),repeating-linear-gradient(transparent 0 3px,#0000000a 3px 4px)}
+.ipNight #ipHUD::after{content:"";position:absolute;inset:32% 32% 27%;opacity:.55;
+ background:linear-gradient(white,white) left top,linear-gradient(white,white) left top,
+ linear-gradient(white,white) right top,linear-gradient(white,white) right top,
+ linear-gradient(white,white) left bottom,linear-gradient(white,white) left bottom,
+ linear-gradient(white,white) right bottom,linear-gradient(white,white) right bottom;
+ background-size:18px 1px,1px 18px;background-repeat:no-repeat}
+.ipNight #ipHUD>*,.ipNight #ipTop{filter:grayscale(1)}
+.ipNight #ipMark i{border-color:white;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000}
+.ipNight #ipHUD #ipAim{filter:drop-shadow(0 0 2px black) drop-shadow(0 0 1px black)}
+.ipNight #ipGauge{background:#fff}
+.ipNight #ipHUD #ipGas.on{border-color:white;box-shadow:0 0 16px #fff7}
+@media(max-width:710px){
+ #ipBench #ipNight{padding:4px 6px;gap:2px}
+}
+@media (hover:hover) and (pointer:fine){
+ #ipStick{display:none}
+ #ipKeys,#impulse #ipGas{bottom:var(--pad);padding:12px 16px;border:var(--border);background:var(--glass);border-radius:14px;box-shadow:0 3px 14px #06132040}
+ #ipKeys{position:absolute;right:var(--pad);display:grid;grid-template-columns:repeat(4,2em);gap:5px;text-align:center}
+ #ipKeys span{grid-column:1/-1;color:var(--ice);font-size:.88em}
+ #ipKeys kbd{display:grid;place-items:center;background:#1b3042;border:1px solid #ffffff55;border-bottom-width:3px;border-radius:6px;height:2em;font:800 1em system-ui}
+ #ipKeys kbd.on{color:#09202a;background:var(--ice);border-color:#48b5aa}
+ #impulse #ipGas{left:var(--pad);width:auto;height:auto;grid-template-columns:auto 1fr;gap:3px 10px;align-items:center;justify-items:start;font-size:1em;color:var(--sun)}
+ #ipGas svg{grid-row:1/3;width:2em}
+ #ipGas::after{content:"Mouse esquerdo · ↑ · Espaço";text-transform:none;letter-spacing:0;color:white;font-size:.85em}
+ #impulse #ipGas.on{background:#913409ed;border-color:#ffb76e;color:white;box-shadow:0 0 16px #ff6e214d}
+}

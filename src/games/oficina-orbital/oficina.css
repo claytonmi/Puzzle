@@ -1,0 +1,51 @@
+.orbitalClub{--edge:#8973cc;background:linear-gradient(130deg,#a59aec,#ddd5ff 72%,#b8f9f1)}
+#orbital{position:fixed;inset:0;overflow:hidden;background:#071328;color:#eff8ff;font:600 clamp(12px,1.55vw,18px)/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums;touch-action:none;--edge:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));--mint:#64efda;--panel:#0b1930ef;--side:min(26vw,15em);--top:calc(max(7px,env(safe-area-inset-top)) + 3.5em)}
+#orbital button,#orbital select{border:1px solid #91caf044;border-radius:.65em;background:#203856;color:inherit;padding:.55em .7em;min-height:2.8em;font:700 1em system-ui;cursor:pointer;touch-action:manipulation}
+#orbital button:active,#orbital button.active{border-color:var(--mint);color:var(--mint);background:#104244}
+#orbital button:disabled{opacity:.48}
+#orbital button.obHot{background:linear-gradient(#ffcd77,#ff9554);color:#391e13;border-color:#ffcf81;font-weight:850}
+#orbital header,#obTools,#obControls,#obPick,#obPower,#obStick,#orbital aside{position:absolute;display:flex;align-items:center;gap:.45em}
+#orbital header{left:var(--edge);right:var(--edge);top:max(6px,env(safe-area-inset-top))}
+#orbital header strong{flex:1;letter-spacing:.13em;text-align:center;font-weight:900;text-shadow:0 2px 5px #00162c}
+#orbital em{color:var(--mint);font-style:normal}
+#obScene,#obMap,#obDialog,#obTurn{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#obScene{cursor:grab}
+#orbital aside,#obPower,#obDialog article{background:var(--panel);border:1px solid #77b3e750;box-shadow:0 6px 20px #00112342;border-radius:1em;padding:.72em;display:flex;flex-direction:column;align-items:stretch}
+#orbital aside{top:var(--top);width:var(--side);max-height:calc(100% - var(--top) - 8px);overflow:auto;touch-action:pan-y}
+#orbital .obLeft,#obPower{left:var(--edge)}
+#orbital .obRight,#obStick{right:var(--edge)}
+#orbital .obRow,#obActions{display:flex;gap:.35em}
+#orbital .obRow button,#obActions button{flex:1;padding:.4em}
+#obList{display:grid;grid-template-columns:1fr 1fr;gap:.32em}
+#orbital #obList button{display:grid;justify-items:center;align-content:center;gap:.2em;min-height:4.15em;padding:.32em .1em;font-size:.92em;touch-action:none}
+#obList svg{height:2em;width:3em}
+#orbital label{color:#aacbe6}
+#obMission{display:block;width:100%;margin-top:.2em;color:white!important;padding:.2em!important}
+#obSpecs,#obTelemetry,#obStatus{white-space:pre-line;line-height:1.53}
+#obIssue{color:#ffc684;font-size:.94em}
+#obTools,#obControls,#obPick{left:50%;bottom:max(9px,env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap}
+#obPick{bottom:calc(max(9px,env(safe-area-inset-bottom)) + 3.4em);padding:.4em .8em;border-radius:1em;background:#091831d9;color:var(--mint);pointer-events:none}
+#obGhost,#obSnap{position:absolute;pointer-events:none;background:var(--mint);color:#0c2536;padding:.6em;border-radius:9px;transform:translate(-50%,-125%);z-index:3}
+#obSnap{width:14vw;left:50%;height:3px;padding:0;box-shadow:0 0 9px var(--mint)}
+#obPower,#obStick{bottom:max(9px,env(safe-area-inset-bottom));width:var(--side)}
+#obThrottle{width:100%;margin:.4em 0;accent-color:var(--mint)}
+#obStick{width:min(17vw,29vh);aspect-ratio:1;justify-content:center;border-radius:50%;border:2px solid #8fcaf699;background:linear-gradient(transparent 49%,#6b9abb70 49% 51%,transparent 51%),linear-gradient(90deg,transparent 49%,#6b9abb70 49% 51%,transparent 51%),#0a1836ce;touch-action:none}
+#obStick i{width:42%;height:42%;border-radius:50%;background:radial-gradient(at 35% 20%,#c0f8ff,#19b5a7 52%,#14536d);border:2px solid #b8fff6}
+#obDialog,#obTurn{display:grid;place-items:center;background:#02091cc9;padding:12px;z-index:4}
+#obDialog article{width:min(94%,470px);max-height:100%;overflow:auto;touch-action:pan-y;padding:1.25em;gap:1em}
+#obDialog h2{margin:0;color:var(--mint)}
+#obBody{white-space:pre-line;line-height:1.55;overflow:auto;touch-action:pan-y}
+#obTurn{display:none;background:#102440}
+#obModules{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:var(--panel);border-radius:.8em;padding:.7em 1.2em;text-align:center;white-space:pre-line}
+@media(max-height:420px){
+ #orbital{font-size:12px}
+ #orbital aside{padding:.52em;gap:.32em}
+ #orbital #obList button{min-height:3.75em}
+ #obSpecs,#obTelemetry,#obStatus{line-height:1.38}
+}
+@media(max-height:350px){
+ #orbital{font-size:11px}
+ #orbital #obList button{min-height:3.1em}
+ #obList svg{height:1.35em}
+}
+@media(orientation:portrait){#obTurn{display:flex;flex-direction:column;justify-content:center;gap:1em}}

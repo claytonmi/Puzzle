@@ -1,0 +1,128 @@
+.slingClub{--edge:#2399b3;background:linear-gradient(135deg,#80ddff,#c1ffe5 78%,#fff0a0)}
+#sling{position:fixed;inset:0;overflow:hidden;touch-action:none;color:#f9fdff;background:#196994;font:650 clamp(12px,1.65vw,18px)/1.25 system-ui,sans-serif;--glass:#0a2947ed;--gold:#ffce52;--pad:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));font-variant-numeric:tabular-nums}
+#sling button{font:800 1em system-ui;color:inherit;border-radius:13px;background:#194269;border:1px solid #d9faff4d;min-height:39px;padding:6px 13px;cursor:pointer;touch-action:manipulation}
+#sling button:disabled{cursor:default;color:#bcdbef;background:#173652}
+#sling button:active:not(:disabled){transform:translateY(2px)}
+#sling button.esGold{background:linear-gradient(#ffe47c,#ffb52d);color:#2d230f;box-shadow:inset 0 -3px #e58b1a,0 5px 13px #00162b52;border-color:#fff4a0}
+#esCanvas,#esBench,#esReady,#esFly,#esDialog,#esRotate{position:absolute;inset:0;width:100%;height:100%}
+#esCanvas{touch-action:none;cursor:grab}
+#esCanvas:active{cursor:grabbing}
+#esReady,#esFly,#esBench,#esBar{pointer-events:none}
+#esReady button,#esFly button,#esBar button,#esModels,#esParts{pointer-events:auto}
+#esBar{position:absolute;top:max(10px,env(safe-area-inset-top));left:var(--pad);right:var(--pad);display:flex;align-items:flex-start;justify-content:space-between;z-index:2}
+#esBar>div:first-child,#esGoal>div:first-child,#esTabs,#esHeading,#esActions,#esModels>div{display:flex;align-items:center;gap:6px}
+#esGoal,#esBest,#esCash,#esGuide,#esPanel,#esModels,#esParts,#esNotice,#sling #esBar button{background:var(--glass);border:1px solid #dcf6ff40;box-shadow:0 5px 18px #0b244537;border-radius:15px;padding:9px 15px}
+#sling #esBar button{height:40px;width:42px;padding:0;font-size:19px}
+#slingFps{background:var(--glass);font-size:11px}
+#esCash,#esTarget,#esModelNo,#esTag,#esFuel{color:var(--gold)}
+#esCash{font-size:1.13em;font-weight:900}
+#esGoal{position:absolute;left:50%;transform:translateX(-50%);width:min(37vw,415px);font-size:.94em}
+#esGoal>div:first-child,#esHeading,#esModels>div{justify-content:space-between}
+.esMeter{height:7px;border-radius:6px;overflow:hidden;background:#ffffff30;margin-top:6px}
+.esMeter i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#0be5dc,#b2ffb7)}
+#esScale i{background:linear-gradient(90deg,#ffd13c,#ff7d39)}
+#esReady>*,#esModels{position:absolute;bottom:max(4vh,env(safe-area-inset-bottom))}
+#sling #esShop{left:var(--pad);width:16vw;max-width:205px;font-size:1.1em;min-height:48px}
+#esBest,#esMarks{right:var(--pad);display:grid;gap:4px;text-align:right;font-size:.89em}
+#esMarks{position:absolute;top:63px;background:var(--glass);border:1px solid #dcf6ff40;border-radius:13px;padding:7px 11px}
+#esLastReady,#esLastMark{color:#ffae9a}
+#esBestReady,#esBestMark{color:#ffdc70}
+#esMarks span:empty,#esBest span:empty{display:none}
+#esGuide{left:50%;transform:translateX(-50%);min-width:34vw;max-width:54vw;text-align:center;display:grid;gap:4px}
+#esPrompt{font-size:1.12em}
+#esHelp{font-size:.88em;color:#aaeaf6}
+#esPanel{position:absolute;top:65px;left:var(--pad);display:grid;gap:3px;font-size:.9em}
+#esDistance{font-size:1.55em}
+#esVertical{color:#b8d7e9}
+#esVertical[data-dir="up"]{color:#71f0c9}
+#esVertical[data-dir="down"]{color:#ffb992}
+#esNotice{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-size:.94em;text-align:center}
+#esNotice:empty{display:none}
+#esPedals{
+  position:absolute;left:max(4vw,var(--pad));bottom:max(6vh,env(safe-area-inset-bottom));
+  display:grid;grid-template-columns:repeat(2,clamp(58px,17vh,86px));gap:5px;
+  text-align:center;user-select:none;font-size:.88em;
+}
+#esPedals span{grid-column:1 / -1;background:var(--glass);border-radius:12px;padding:4px 0}
+#esCourse{color:var(--gold);font-variant-numeric:tabular-nums}
+#sling #esPedals button{
+  background:#092e4bd9;border:2px solid #c7edff9c;border-radius:18px;
+  height:clamp(47px,14vh,70px);font:700 clamp(27px,8vh,38px)/1 system-ui;
+  touch-action:none;-webkit-tap-highlight-color:transparent;padding:0;box-shadow:inset 0 0 0 4px #ffffff19;
+}
+#esPedals small{font-size:12px;vertical-align:middle;margin-left:3px}
+@media(hover:none),(pointer:coarse){#esPedals small{display:none}}
+#sling #esPedals button.active{background:linear-gradient(#ffe483,#f5a72a);color:#0b2840;border-color:#fff2a8}
+@media(max-height:325px){
+  #esPedals{bottom:max(9px,env(safe-area-inset-bottom))}
+  #esPanel{padding:6px 10px;gap:1px;top:57px}
+}
+#esStick{
+  position:absolute;right:max(5vw,var(--pad));bottom:max(6vh,env(safe-area-inset-bottom));
+  width:clamp(116px,38vh,184px);aspect-ratio:1;border-radius:50%;border:2px solid #d5f9ffb8;
+  pointer-events:auto;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;
+  background:radial-gradient(#041933dc 23%,#0a3455ba 67%,#205477db);
+  box-shadow:0 5px 15px #06234457,inset 0 0 0 5px #ffffff19;
+}
+#esStick>*{position:absolute;pointer-events:none}
+#esStick svg{inset:0;width:100%;height:100%;color:#e2faff}
+#esStick.noWings .esVertical{opacity:.2}
+#esKnob{
+  inset:30%;border-radius:50%;border:2px solid #fff3b2;
+  background:radial-gradient(circle at 43% 22%,#fff5b2,#ffcc48 47%,#f28e14 86%);
+  box-shadow:inset 0 -4px 1px #cc711291,0 4px 10px #03182fcc;
+  transition:transform .12s ease-out;
+}
+#esKnob::after{content:"";position:absolute;inset:17%;border-radius:50%;border:1px solid #c786267a;box-shadow:0 1px #fff6c685}
+#esStick.moving{cursor:grabbing;border-color:#ffda76}
+#esStick.moving #esKnob{transition:none}
+#esBench{background:linear-gradient(90deg,transparent 33%,#00213d90)}
+#esModels{left:var(--pad);width:min(43vw,440px);padding:8px;display:grid;gap:6px;text-align:center}
+#esModels b,#esModelNo{display:block}
+#esModelNo,#esTag{text-transform:uppercase;font-weight:850;letter-spacing:.08em}
+#sling #esPrev,#sling #esNext{font-size:1.6em;line-height:1;min-width:40px;padding:0}
+#sling #esBody:not(:disabled){background:#147778;color:white}
+#esParts{position:absolute;right:var(--pad);top:calc(50% + 24px);transform:translateY(-50%);width:min(50%,550px);background:#0a284af7;max-height:calc(100% - 66px);overflow-y:auto;touch-action:pan-y;display:grid;gap:10px;padding:17px;border-radius:20px}
+#sling h2,#sling p{margin:0}
+#esStats{font-size:.84em;color:#b0e8ef}
+#esTabs button{flex:1;padding:4px 3px;font-size:.92em;white-space:nowrap}
+#esTabs button:first-child{flex:1.35}
+#esTabs button[aria-pressed=true]{background:#127886;border-color:#74f7e4}
+#esList{display:grid;gap:5px;min-height:0;overflow-y:auto;touch-action:pan-y}
+#esList button{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:5px;font-size:.94em}
+#esList button b{color:var(--gold)}
+#esList button small{display:block;margin-top:2px;color:#b3e2eb;font-size:.9em}
+#esList button:disabled b{color:#b2c6df;font-size:.94em}
+#esList button.bought b{color:#74f7cc}
+#esList p,#esText{color:#d1eafa;white-space:pre-line;line-height:1.5}
+#esDialog,#esRotate{background:#03172898;display:grid;place-items:center;padding:10px;z-index:4}
+#esDialog article{max-width:min(92%,475px);max-height:100%;overflow:auto;touch-action:pan-y;text-align:center;background:#0b2b4afc;border:1px solid #ffffff50;box-shadow:0 12px 60px #00182755;border-radius:23px;padding:22px;display:grid;gap:12px}
+#esTitle{font-size:1.85em}
+#esActions{justify-content:center;flex-wrap:wrap}
+#esRotate{display:none}
+@media(orientation:portrait){
+ #esRotate{display:flex;flex-direction:column;gap:22px;justify-content:center;background:#083252;font-size:1.35em}
+}
+@media(max-height:455px){
+ #esParts{gap:6px;padding:10px}
+ #esList{gap:3px}
+ #esList button,#esTabs button,#esParts #esBack,#esModels button{padding:3px 10px;min-height:33px}
+ #esHeading h2{font-size:1.25em}
+ #esModels{bottom:10px}
+ #esGoal,#esGuide,#esCash,#esBest{padding:7px 11px}
+}
+@media(max-height:355px){
+ #esParts{padding:7px;gap:4px;font-size:11px}
+ #esParts #esList button,#esParts #esTabs button{min-height:28px}
+}
+@media(max-width:690px){
+ #esMarks,#esBest{padding:6px;font-size:10px}
+ #slingFps{font-size:9px;padding:4px}
+ #sling #esBar button{width:34px}
+ #esGoal{font-size:.86em;padding:7px}
+ #esBest,#esGuide{font-size:.89em}
+ #esTabs button{padding:3px}
+}
+#esReady.drawing #esGuide{top:64px;left:var(--pad);bottom:auto;transform:none;min-width:0;width:min(28vw,235px);padding:8px;font-size:.93em}
+#esReady.drawing #esBest,#esReady.drawing #esShop{visibility:hidden}
+#sling #esBody:not(:disabled),#sling #esList button:not(:disabled){background:#0e6a78;border-color:#4fd4cc}

@@ -1,0 +1,14 @@
+{
+  "name": "clube-puzzle",
+  "private": true,
+  "description": "Coletânea de jogos para navegador e Android",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.cjs\"",
+    "test:structure": "node tests/structure.cjs",
+    "android:verify": "powershell.exe -NoProfile -File android/build.ps1 -VerifyOnly",
+    "android:build": "powershell.exe -NoProfile -File android/build.ps1"
+  }
+}

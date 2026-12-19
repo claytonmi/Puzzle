@@ -1,0 +1,46 @@
+.vista{--edge:#b29dea;background:linear-gradient(120deg,#b5a0fc,#e0d7ff 58%,#f3edff)}
+.vista img{width:80%;aspect-ratio:1.13;object-fit:cover;border:5px solid white;border-radius:19px;transform:rotate(-7deg);box-shadow:0 6px 0 #51408d4d}
+#home .game{min-height:clamp(118px,16.4vh,165px);margin-bottom:18px}
+#home .art{max-width:165px}
+#home header{padding-top:6px}
+#home .art svg{max-height:clamp(102px,15vh,144px)}
+#jigsaw{padding-inline:3.5%;overscroll-behavior:contain}
+#jigsawFps{width:auto}
+#jigsaw button{border:0}
+#jgGallery h2{margin:20px 0 12px}
+#jgSizes,.jgLine,#jgControls{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#jgSizes button,.jgLine button,#jgAgain,#jgNumbers{padding:10px;border-radius:14px;background:white;box-shadow:0 3px #e5d5c5;font-weight:700}
+#jgSizes button{flex:1;min-height:44px}
+#jigsaw [aria-pressed=true],#jigsaw .jgAction{background:#624ad6;color:#fff;box-shadow:0 4px #392394}
+#jigsaw .jgAction{display:block;cursor:pointer;border-radius:16px;width:100%;padding:12px;margin:18px 0 10px;font-weight:700}
+#jgFile{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+#jgGallery:focus-within label:has(+input:focus-visible){outline:3px solid #272552}
+#jigsaw small{font-size:13px;margin-top:12px}
+#jgPhotos{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;margin-top:16px}
+#jgPhotos button{padding:0 0 10px;background:white;border-radius:16px;box-shadow:0 4px #e8dccc;overflow:hidden;text-align:left}
+#jgPhotos img{display:block;width:100%;aspect-ratio:1.5;object-fit:cover}
+#jgPhotos span,#jgPhotos b{display:block;padding:7px 10px 0;font-weight:700;font-size:clamp(13px,3.7vw,16px)}
+#jgPhotos b{padding-top:3px;color:#6348b1;font-size:13px}
+.jgLine{margin:15px 0 20px;font-size:14px}
+.jgLine button{min-width:75px}
+#jgBoard{display:block;width:min(100%,60vh);aspect-ratio:1;height:auto;margin:0 auto 18px;box-shadow:0 0 0 5px #302949,0 6px 14px #5540324d;border-radius:5px;touch-action:none;cursor:grab}
+#jgBoard:active{cursor:grabbing}
+#jgControls{width:min(100%,60vh);margin:auto;min-height:40px}
+#jgMoves{font-weight:700;color:#564681}
+#jgTip,#jgError{font-size:15px;line-height:1.4;color:#655474}
+#jgError{color:#992d54}
+#jgAgain{margin-top:6px}
+#jgModes,#jgTray{display:flex;align-items:center;gap:8px}
+#jgModes button,#jgTray button{background:white;border-radius:14px;box-shadow:0 3px #e5d5c5;font-weight:700}
+#jgModes button{display:flex;gap:6px;align-items:center;justify-content:center;flex:1;padding:13px 2px;font-size:clamp(14px,4vw,17px)}
+#jgModes svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linejoin:round;stroke-linecap:round}
+#jgBoard.classic{width:min(100%,calc(52vh * var(--ratio)));aspect-ratio:auto;cursor:pointer}
+#jgTray>button{font:700 30px/1 system-ui;padding:14px 9px}
+#jgChoices{display:grid;grid-template-columns:repeat(4,1fr);flex:1;gap:4px;touch-action:none}
+#jgChoices button{padding:0;background:#e8e2fc;touch-action:none;cursor:grab}
+#jgChoices canvas{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 2px 1px #23184340)}
+#jgTray button:disabled{opacity:.35}
+#jgRack .jgLine{margin:12px 0 0;color:#574b7a}
+#jgDrag{position:fixed;width:86px;transform:translate(-50%,-50%);pointer-events:none;z-index:10;opacity:.86;filter:drop-shadow(0 5px 6px #19143060)}
+@media(min-width:540px){#jigsaw{padding-inline:18px}}
+@media(max-height:510px){#jgBoard{width:min(100%,54vh)}.jgLine{margin:5px 0 10px}#jigsaw{padding-top:4px}}

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3f7fe0">
+<title>Clube Puzzle</title>
+<meta name="description" content="Escolha um jogo do Clube Puzzle e continue a sua partida.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/core/base.css">
+<link rel="stylesheet" href="src/games/puzzle-jam-buss/bus.css">
+<link rel="stylesheet" href="src/core/suite.css">
+<link rel="stylesheet" href="src/games/sudoku-gatos/cats.css">
+<link rel="stylesheet" href="src/games/quebra-cabeca/jigsaw.css">
+<link rel="stylesheet" href="src/games/pontes/bridges.css">
+<link rel="stylesheet" href="src/games/brigada/resgate.css">
+<link rel="stylesheet" href="src/games/ferrovia/ferrovia.css">
+<link rel="stylesheet" href="src/games/impulso/impulso.css">
+<link rel="stylesheet" href="src/games/estilingue/estilingue.css">
+<link rel="stylesheet" href="src/games/oficina-orbital/oficina.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="kitty" viewBox="0 0 100 100">
+<ellipse cx="50" cy="88" rx="40" ry="7" fill="#40274b" opacity=".2"/>
+<path d="M10 54Q5 34 13 7Q19 3 37 23Q49 19 63 23Q80 4 87 7Q95 34 90 54C106 99 -6 99 10 54" fill="#323047" stroke="#252039" stroke-width="4"/>
+<path d="M16 35L17 16L30 28M70 28L83 16L85 35" fill="#ff9bac"/>
+<path d="M48 36Q50 32 52 36Q54 59 84 70C77 94 23 94 16 70Q46 59 48 36" fill="#fff8ed"/>
+<g fill="#fff"><ellipse cx="30" cy="51" rx="12" ry="14"/><ellipse cx="70" cy="51" rx="12" ry="14"/></g>
+<g fill="#211b34"><ellipse cx="32" cy="52" rx="8" ry="11"/><ellipse cx="68" cy="52" rx="8" ry="11"/></g>
+<g fill="white"><circle cx="29" cy="48" r="3.5"/><circle cx="65" cy="48" r="3.5"/></g>
+<path d="M44 63Q50 60 56 63L50 69Z" fill="#fb8298"/>
+<path d="M41 71Q47 77 50 69Q53 77 59 71M26 68L5 65M26 73L6 77M74 68L95 65M74 73L94 77" fill="none" stroke="#392740" stroke-linecap="round" stroke-width="2.6"/>
+</symbol>
+<symbol id="coach" viewBox="0 0 168 104">
+ <defs>
+  <linearGradient id="paint" x2="0" y2="1"><stop stop-color="#fff884"/><stop offset=".2" stop-color="#ffda16"/><stop offset="1" stop-color="#ff8e08"/></linearGradient>
+  <linearGradient id="glass" x2=".4" y2="1"><stop stop-color="#59e8ff"/><stop offset="1" stop-color="#114bc1"/></linearGradient>
+ </defs>
+ <ellipse cx="84" cy="95" rx="55" ry="6" fill="#3180c4" opacity=".22"/>
+ <g transform="rotate(-5 84 54)" stroke="#153470" stroke-width="4" stroke-linejoin="round">
+  <path d="M35 40H22v14m111-14h13v14" fill="none" stroke-width="8" stroke-linecap="round"/>
+  <path d="M45 79v12h10V79m58 0v12h10V79" stroke-width="10"/>
+  <rect x="33" y="10" width="102" height="76" rx="18" fill="url(#paint)"/>
+  <path d="M48 16h69" stroke="#fffaca" stroke-linecap="round"/>
+  <rect x="41" y="23" width="86" height="39" rx="10" fill="url(#glass)"/>
+  <path d="M64 25L46 55l8 5 21-35m9 0L63 60h5l21-35" fill="#fff" opacity=".35" stroke="none"/>
+  <path d="M74 71q10 11 20 0" fill="none" stroke-linecap="round"/>
+  <g fill="white"><circle cx="50" cy="73" r="7"/><circle cx="118" cy="73" r="7"/></g>
+ </g>
+ <path fill="white" d="M16 7l3 10 10 3-10 3-3 10-3-10-10-3 10-3zM150 61l3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/>
+</symbol>
+</defs></svg>
+<main id="home" class="suite">
+  <header><div class="badge"><i></i><i></i><i></i><i></i></div><h1>Clube <em>Puzzle</em></h1></header>
+  <h2>Qual vamos jogar?</h2>
+  <button id="fpsToggle" type="button" aria-pressed="true">Contador de FPS <span id="homeFps"></span></button>
+  <button class="game sky" id="openBus">
+    <span class="art"><svg viewBox="0 0 168 104"><use href="#coach"/></svg></span>
+    <span class="details"><strong>Puzzle Jam Buss</strong><span id="busInfo"></span><b id="busPlay"></b></span>
+  </button>
+  <button class="game rose" id="openCats">
+    <span class="art"><svg viewBox="0 0 100 100"><use href="#kitty"/></svg></span>
+    <span class="details"><strong>Sudoku de Gatos</strong><span id="catsInfo"></span><b id="catsPlay"></b></span>
+  </button>
+  <button class="game mint" id="openFlight">
+    <span class="art"><svg viewBox="0 0 160 130" aria-hidden="true">
+      <g fill="white"><rect x="5" y="76" width="49" height="7" rx="4"/><rect x="20" y="91" width="56" height="5" rx="3"/></g>
+      <g transform="rotate(-32 80 65)" stroke="#263351" stroke-width="4" stroke-linejoin="round">
+        <path fill="#f8b334" d="M68 63 48 12Q66 5 78 17L109 61Z"/>
+        <path fill="#9eeaff" d="M66 53Q78 15 108 53Z"/>
+        <path fill="#fc6546" d="M19 62 8 39Q25 34 42 55L114 50Q148 64 114 82Q62 83 19 70Z"/>
+        <path fill="#ffcb45" d="M67 70 46 117Q68 126 81 111L111 71Z"/>
+        <path stroke="#fff8ce" stroke-width="6" d="M44 62H94"/>
+        <path stroke-linecap="round" stroke-width="8" d="M134 40V93"/>
+        <circle fill="#ffc442" cx="134" cy="66" r="9"/>
+      </g>
+    </svg></span>
+    <span class="details"><strong>Céu de Fogo</strong><span id="flightInfo"></span><b id="flightPlay"></b></span>
+  </button>
+  <button class="game vista" id="openJigsaw">
+    <span class="art"><img src="assets/paisagens/01.jpg" alt=""></span>
+    <span class="details"><strong>Quebra-cabeça</strong><span id="jigsawInfo"></span><b id="jigsawPlay"></b></span>
+  </button>
+  <button class="game gorge" id="openBridges">
+    <span class="art"><svg viewBox="0 0 160 126" aria-hidden="true">
+      <circle cx="113" cy="34" r="22" fill="#fff1a0"/>
+      <path d="M4 79L41 37 74 77 94 55 153 100H6Z" fill="#768db7"/>
+      <path d="M20 80H140L119 112Q80 124 41 112Z" fill="#4ab9d5"/>
+      <path d="M12 77L46 35 80 77 114 35 148 77M46 35H114M46 35V77M114 35V77" fill="none" stroke="#c34335" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+      <path d="M6 78H154" stroke="#242c4d" stroke-width="12"/><path d="M6 75H154" stroke="#ffc944" stroke-width="4"/>
+      <path d="M5 84H38L28 105 5 95M155 84H122L132 105 155 95" fill="#975e4b"/>
+      <g fill="#fff7ce" stroke="#7e3036" stroke-width="3"><circle cx="46" cy="35" r="6"/><circle cx="114" cy="35" r="6"/><circle cx="80" cy="75" r="6"/></g>
+    </svg></span>
+    <span class="details"><strong>Pontes do Vale</strong><span id="bridgeInfo"></span><b id="bridgePlay"></b></span>
+  </button>
+  <button class="game rescue" id="openRescue">
+    <span class="art"><svg viewBox="0 0 170 146" aria-hidden="true">
+      <path fill="#21665c" d="M0 132 26 71 45 114 76 62 118 120 144 92 170 132Z"/>
+      <path fill="#f54b26" d="M68 124Q48 106 73 85L76 102Q90 89 87 66Q134 109 103 124Z"/>
+      <path fill="#ffe374" d="M79 124Q69 114 90 95L93 109L99 104Q109 119 97 124Z"/>
+      <g transform="rotate(-18 80 55)" stroke="#93372c" stroke-width="3" stroke-linejoin="round">
+        <path fill="#ff542a" d="M69 48 25 8H49L107 49Z"/>
+        <path fill="#ffdc4f" d="M14 40 100 40Q142 39 150 60Q145 75 92 72L16 54 5 17H21Z"/>
+        <path fill="#fff" d="M77 59 29 97H58L119 59Z"/>
+        <path fill="#173957" d="M108 41 119 54H146Q136 40 108 41Z"/>
+      </g>
+    </svg></span>
+    <span class="details"><strong>Brigada Aérea</strong><span id="rescueInfo"></span><b id="rescuePlay">Jogar</b></span>
+  </button>
+  <button class="game railway" id="openTrain">
+    <span class="art"><svg viewBox="0 0 160 136" aria-hidden="true">
+      <path d="M1 98 43 34 73 68 113 18 160 98" fill="#50968b"/>
+      <path d="M96 43 113 18 133 47 114 38 108 46" fill="#faffed"/>
+      <g stroke="#212d3a" stroke-width="4" stroke-linejoin="round">
+        <path d="M23 90V43H62V90M16 43h53V36H16Z" fill="#076858"/>
+        <path d="M33 51H53V70H33Z" fill="#b7e7ed"/>
+        <path d="M57 87V60H132V87" fill="#283744"/>
+        <path d="M74 59V47H88V59M106 60V42H103V34H125V42H122V60" fill="#edb552"/>
+        <path d="M16 85H137L146 104H13Z" fill="#ce3925"/>
+        <g fill="#f6ac42"><circle cx="38" cy="101" r="15"/><circle cx="75" cy="101" r="19"/><circle cx="119" cy="102" r="13"/></g>
+        <path d="M36 104H119" stroke="#485662" stroke-width="6" stroke-linecap="round"/>
+      </g>
+    </svg></span>
+    <span class="details"><strong>Controle Ferroviário</strong><span id="trainInfo"></span><b id="trainPlay">Jogar</b></span>
+  </button>
+  <button class="game launchClub" id="openImpulse">
+    <span class="art"><svg viewBox="0 0 160 136" aria-hidden="true">
+      <circle cx="78" cy="72" r="55" fill="#1c3052"/><circle cx="51" cy="43" r="12" fill="#ffcd70"/>
+      <path d="M23 93Q76 56 137 81L123 103Q76 84 35 109Z" fill="#3e7291"/>
+      <g transform="rotate(42 79 68)">
+        <path d="M68 92Q68 115 79 133Q93 113 90 92" fill="#ff712d"/>
+        <path d="M73 91L79 119L85 91" fill="#ffeb8a"/>
+        <path d="M67 60L49 97L79 91L109 97L91 60" fill="#ee4821"/>
+        <path d="M65 91V43Q65 23 79 5Q93 23 93 43V91Z" fill="#fff4dc"/>
+        <path d="M79 5Q93 23 93 43V91H81Z" fill="#aabfcd"/>
+        <path d="M66 34Q68 20 79 5Q90 20 92 34M65 68H93V82H65Z" fill="#ff542e"/>
+        <circle cx="79" cy="49" r="9" fill="#253754" stroke="#ffc950" stroke-width="3"/>
+      </g>
+    </svg></span>
+    <span class="details"><strong>Impulso 3D</strong><span id="impulseInfo"></span><b id="impulsePlay">Jogar</b></span>
+  </button>
+  <button class="game slingClub" id="openSling">
+    <span class="art"><svg viewBox="0 0 160 136" aria-hidden="true">
+      <circle cx="81" cy="65" r="56" fill="#289cce"/><circle cx="108" cy="42" r="16" fill="#ffdf63"/>
+      <path d="M14 84h49q0-13-15-10Q34 49 22 75q-10-1-8 9M99 101h49q1-13-12-10-15-23-22 1-14-4-15 9" fill="#d9f8ff"/>
+      <path d="M61 120V94L38 68M61 94l28-26" stroke="#884020" stroke-width="15" fill="none" stroke-linecap="round"/>
+      <path d="M38 68l28-19 23 19" fill="none" stroke="#ff5f33" stroke-width="6"/>
+      <path d="M19 35 144 15 81 91 65 57Z" fill="white" stroke="#183a68" stroke-width="3"/>
+      <path d="M144 15 65 57 51 83 50 50Z" fill="#66b9fc"/><path d="M51 83 65 57 71 70Z" fill="#164385"/>
+      <path d="m121 19 23-4-13 16Z" fill="#ff6137"/>
+    </svg></span>
+    <span class="details"><strong>Voo de Estilingue</strong><span id="slingInfo"></span><b id="slingPlay">Jogar</b></span>
+  </button>
+  <button class="game orbitalClub" id="openOrbital">
+    <span class="art"><svg viewBox="0 0 160 136" aria-hidden="true">
+      <circle cx="78" cy="68" r="56" fill="#183467"/><circle cx="44" cy="38" r="14" fill="#ffcb66"/>
+      <ellipse cx="80" cy="74" rx="72" ry="20" transform="rotate(-26 80 74)" stroke="#99f4ee" stroke-width="3" fill="none"/>
+      <g transform="translate(89 58) rotate(35)" stroke="#162955" stroke-width="3">
+        <path d="M-10 34L0 74 10 34" fill="#ffb13f"/><path d="M-13 6L-28 25V42L0 28 28 42V25L13 6" fill="#ff6653"/>
+        <path d="M-15 33V-7Q-14-26 0-43Q14-26 15-7V33Z" fill="#e6f8ff"/><circle r="8" fill="#40cacc"/>
+        <path d="M-14 21H14V31H-14Z" fill="#ff7459"/>
+      </g><path d="M114 84l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="white"/>
+    </svg></span>
+    <span class="details"><strong>Oficina Orbital</strong><span id="orbitalInfo"></span><b id="orbitalPlay">Jogar</b></span>
+  </button>
+  <small>Progresso salvo neste dispositivo</small>
+</main>
+<section id="orbital" hidden aria-label="Oficina Orbital">
+  <canvas id="obScene" aria-label="Foguete em 3D"></canvas>
+  <canvas id="obMap" hidden aria-label="Mapa orbital"></canvas>
+  <header><button data-home aria-label="Voltar ao clube">←</button><span id="orbitalFps" class="meter"></span>
+    <strong>OFICINA <em>ORBITAL</em></strong><button id="obCamera" hidden>Câmera traseira</button><button id="obStation" hidden>Estação</button><button id="obLog">Metas</button><button id="obHelp">Ajuda</button>
+  </header>
+  <div id="obBuild">
+    <aside class="obLeft">
+      <div class="obRow"><button id="obParts">Peças</button><button id="obCargo">Cargas</button></div>
+      <div id="obList"></div>
+    </aside>
+    <aside class="obRight">
+      <label>Missão<select id="obMission"><option>Teste livre</option><option>Entrar em órbita</option><option>Pousar na Lua</option><option>Montar estação</option></select></label>
+      <button id="obTemplate">Usar modelo</button>
+      <div id="obSpecs"></div><div id="obIssue"></div>
+      <button class="obHot" id="obComplete" hidden>Completar estágio</button>
+      <button class="obHot" id="obTest">Testar  ›</button>
+    </aside>
+    <div id="obPick">Arraste uma peça para o centro</div>
+    <div id="obTools"><button id="obUndo">Desfazer</button><button id="obDelete">Remover</button><button id="obClear">Limpar</button></div>
+    <div id="obGhost" hidden></div><div id="obSnap" hidden></div>
+  </div>
+  <div id="obFlight" hidden>
+    <aside class="obLeft" id="obTelemetry"></aside>
+    <aside class="obRight"><div id="obStatus"></div>
+      <div class="obRow"><button id="obWarp">1×</button><button id="obPause">Pausa</button></div>
+      <button id="obChart">Mapa orbital</button><button id="obEnd">Encerrar teste</button>
+    </aside>
+    <div id="obPower"><label id="obThrottleLabel" for="obThrottle">Potência</label><input id="obThrottle" type="range" min="0" max="100" value="100"><button id="obCut">Cortar</button></div>
+    <div id="obStick" aria-label="Manche"><i></i></div>
+    <div id="obControls"><button id="obAuto"></button><button id="obDrop">Separar</button><button id="obLaunch" class="obHot">Lançar</button></div>
+  </div>
+  <div id="obDialog" hidden><article><h2></h2><div id="obBody"></div><div id="obActions"></div></article></div>
+  <div id="obModules" hidden></div>
+  <div id="obTurn"><b>Gire o celular para jogar na horizontal</b><button data-home>Voltar ao clube</button></div>
+</section>
+<section id="sling" hidden aria-label="Voo de Estilingue">
+  <canvas id="esCanvas" aria-label="Puxe o avião para trás e solte para lançar"></canvas>
+  <header id="esBar">
+    <div><button data-home aria-label="Voltar ao clube">←</button><span class="meter" id="slingFps"></span><button id="esPause" aria-label="Pausar" hidden>Ⅱ</button></div>
+    <div id="esGoal"><div><span id="esStage"></span><b id="esTarget"></b></div><div class="esMeter"><i id="esProgress"></i></div></div>
+    <strong id="esCash"></strong>
+  </header>
+  <div id="esReady" hidden>
+    <button id="esShop" class="esGold">Oficina</button>
+    <div id="esGuide"><b id="esPrompt"></b><span id="esHelp"></span><div class="esMeter" hidden id="esScale"><i id="esPower"></i></div></div>
+    <div id="esBest"><span id="esLastReady"></span><span id="esBestReady"></span></div>
+  </div>
+  <div id="esFly" hidden>
+    <div id="esPanel"><strong id="esDistance"></strong><span id="esAltitude"></span><span id="esVertical" aria-label="Velocidade vertical"></span><span id="esSpeed"></span><span id="esFuel"></span></div>
+    <div id="esMarks" hidden><span id="esLastMark"></span><span id="esBestMark"></span></div>
+    <div id="esNotice"></div>
+    <div id="esPedals" role="group" aria-label="Guinada">
+      <span>Guinada <b id="esCourse">0°</b></span>
+      <button id="esYawLeft" aria-label="Guinar à esquerda" aria-keyshortcuts="Q">↶<small>Q</small></button>
+      <button id="esYawRight" aria-label="Guinar à direita" aria-keyshortcuts="E">↷<small>E</small></button>
+    </div>
+    <div id="esStick" role="group" aria-label="Manche de voo">
+      <svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="50" cy="50" r="46" stroke-dasharray="0.6 5.42" opacity=".55"/>
+        <circle cx="50" cy="50" r="29" opacity=".26"/>
+        <path stroke-width="3" d="M16 45l-5 5 5 5M84 45l5 5-5 5"/>
+        <path stroke-width="3" class="esVertical" d="M45 16l5-5 5 5M45 84l5 5 5-5"/>
+      </svg>
+      <i id="esKnob"></i>
+    </div>
+  </div>
+  <div id="esBench" hidden>
+    <div id="esModels">
+      <div><button id="esPrev" aria-label="Modelo anterior">‹</button><div><small id="esModelNo"></small><b id="esName"></b></div><button id="esNext" aria-label="Próximo modelo">›</button></div>
+      <button id="esBody"></button>
+    </div>
+    <section id="esParts">
+      <div id="esHeading"><h2>Oficina</h2><span id="esStats"></span></div>
+      <div id="esTabs"><button>Asas e cauda</button><button>Motores</button><button>Autonomia</button></div>
+      <div id="esList"></div>
+      <button class="esGold" id="esBack">Voltar ao estilingue</button>
+    </section>
+  </div>
+  <div id="esDialog" hidden><article><small id="esTag"></small><h2 id="esTitle"></h2><p id="esText"></p><div id="esActions"></div></article></div>
+  <div id="esRotate"><b>Gire o celular para jogar</b><button data-home>Voltar ao clube</button></div>
+</section>
+<section id="impulse" hidden aria-label="Impulso 3D">
+  <canvas id="ipWorld" aria-label="Foguete em 3D"></canvas>
+  <div id="ipTop">
+    <button data-home aria-label="Voltar ao clube">←</button><strong>IMPULSO <em>3D</em></strong>
+    <span class="meter" id="impulseFps"></span><button id="ipPause" hidden aria-label="Pausar">Ⅱ</button>
+  </div>
+  <div id="ipShop" hidden>
+    <div id="ipRoute">
+      <select id="ipMap" aria-label="Escolher fase"></select><span id="ipMeta"></span>
+      <small>Arraste para girar o foguete</small>
+    </div>
+    <section id="ipBench">
+      <div class="ipRow"><h2>Oficina</h2>
+        <button id="ipNight" aria-pressed="false" title="Visão infravermelha">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 14A9.5 9.5 0 0 1 10 3a9.4 9.4 0 1 0 11 11Z" fill="currentColor"/></svg>
+          <span id="ipNightLabel">Noite IR</span>
+        </button>
+        <strong id="ipCash"></strong></div>
+      <div id="ipTabs"></div>
+      <div class="ipRow"><b id="ipPart" aria-live="polite"></b><span id="ipStatus"></span></div>
+      <div id="ipTiers" role="group" aria-label="Modelos de peça" aria-roledescription="carrossel">
+        <button id="ipPrev" aria-label="Nível anterior">‹</button>
+        <button id="ipBefore"></button>
+        <button id="ipSelected" aria-current="true"></button>
+        <button id="ipAfter"></button>
+        <button id="ipNext" aria-label="Próximo nível">›</button>
+      </div>
+      <div id="ipCompare"></div>
+      <div class="ipRow" id="ipSlotLine"><span>Espaço usado</span><b id="ipSlots"></b></div>
+      <div class="ipTrack"><i id="ipCap"></i></div>
+      <button id="ipBuy"></button>
+      <div class="ipRow"><label><input type="checkbox" id="ipEco"> Modo leve</label><button id="ipPlay" class="ipGold">▶ Preparar voo</button></div>
+    </section>
+  </div>
+  <div id="ipHUD" hidden>
+    <div id="ipStrip"><div class="ipRow"><b id="ipDistance"></b><b id="ipPct"></b></div><div class="ipTrack"><i id="ipProgress"></i></div><span id="ipRouteInfo"></span></div>
+    <div id="ipData"><b id="ipSpeed"></b><span id="ipAlt"></span><span id="ipAngle"></span><span id="ipSensor">IR · NOITE</span></div>
+    <div id="ipMark"><i></i><span></span></div>
+    <div id="ipAim" hidden aria-hidden="true"></div>
+    <div id="ipFuel"><div class="ipRow"><span>Combustível</span><b id="ipTank"></b></div><div class="ipTrack"><i id="ipGauge"></i></div></div>
+    <div id="ipHint"></div>
+    <button id="ipGas" aria-label="Segure para acelerar"><svg viewBox="0 0 40 44"><path fill="currentColor" d="M20 1C24 13 38 18 34 32Q30 43 20 43C5 43 2 30 8 19Q9 25 13 25C10 16 20 13 20 1M20 42Q33 38 21 24Q10 36 20 42" fill-rule="evenodd"/></svg><span>Lançar</span></button>
+    <div id="ipStick" aria-label="Joystick de direção"><i></i></div>
+    <div id="ipKeys" aria-label="Teclas de direção">
+      <kbd data-code="KeyW">W</kbd><kbd data-code="KeyA">A</kbd><kbd data-code="KeyS">S</kbd><kbd data-code="KeyD">D</kbd>
+      <span>Pilotar</span>
+    </div>
+  </div>
+  <div id="ipModal" hidden><article><small id="ipTag"></small><h2 id="ipHead"></h2><p id="ipDetail"></p><div id="ipActions"></div></article></div>
+  <div id="ipRotate"><span>↻</span><b>Gire o celular para jogar</b><small>Impulso 3D usa a tela na horizontal.</small><button data-home>Voltar ao clube</button></div>
+</section>
+<section id="train" hidden aria-label="Controle Ferroviário">
+  <canvas id="trScene" aria-label="Ferrovia em 3D"></canvas>
+  <div id="trCab" hidden><i></i><i></i><div id="trDesk"></div></div>
+  <header><button data-home aria-label="Voltar ao clube">←</button><strong id="trTitle">Controle Ferroviário</strong>
+    <span class="meter" id="trainFps"></span><button id="trPause" hidden aria-label="Pausar viagem">Ⅱ</button>
+  </header>
+  <div id="trPlanner">
+    <div class="trAtlas"><div class="trEyebrow">MALHA FERROVIÁRIA</div>
+      <canvas id="trMap" width="860" height="540" aria-label="Mapa das quatro linhas"></canvas>
+      <div id="trLines"></div>
+    </div>
+    <div id="trTicket">
+      <div class="trEyebrow" id="trNumber"></div>
+      <h2 id="trRoute"></h2>
+      <select id="trJob" aria-label="Viagem"></select>
+      <div id="trFrom"></div>
+      <p id="trMeta"></p>
+      <div class="trChoice"><select id="trEngine" aria-label="Locomotiva"></select><div id="trColors"></div></div>
+      <div class="trChoice"><button id="trReverse">Inverter sentido</button><label><input type="checkbox" id="trEco"> Modo leve</label></div>
+      <button id="trStart" class="trGo">Iniciar viagem</button>
+    </div>
+  </div>
+  <button id="trSkip" hidden>Pular abertura</button>
+  <div id="trHud" hidden>
+    <div id="trNav"><b id="trStation"></b><b id="trDist"></b><div><i id="trProgress"></i></div><span id="trNext"></span></div>
+    <div id="trSigns"><span id="trLoad"></span><span id="trFines"></span></div>
+    <div id="trNotice"></div>
+    <div id="trSwitches">
+      <button id="trMaster">Energia</button><button id="trLamp">Farol</button><button id="trLight">Luzes</button>
+      <button id="trHorn">Buzina</button><button id="trCam">Câmera</button>
+      <button id="trGear" aria-label="Marcha à ré" aria-pressed="false" aria-keyshortcuts="R" title="Engatar ou desengatar a ré (R)">Ré</button>
+    </div>
+    <div id="trConsole">
+      <label class="trStick" id="trPower"><b>Tração</b><div role="slider" tabindex="0" aria-label="Tração" aria-valuemin="0" aria-valuemax="100"><i></i></div><span></span></label>
+      <div id="trCenter">
+        <div id="trInstruments"><div id="trDial"><i></i><b id="trKph"></b><small>km/h</small></div>
+          <div id="trLimits"><b id="trLimit"></b><span id="trGrade"></span></div></div>
+        <button class="trGo" id="trService">Carregar</button>
+      </div>
+      <label class="trStick" id="trBrake"><b>Freio</b><div role="slider" tabindex="0" aria-label="Freio" aria-valuemin="0" aria-valuemax="100"><i></i></div><span></span></label>
+    </div>
+  </div>
+  <div id="trOverlay" hidden><article><div class="trEyebrow" id="trLabel"></div><h2 id="trHead"></h2><p id="trMessage"></p><div id="trActions"></div></article></div>
+</section>
+<section id="rescue" hidden>
+  <canvas id="rsView" aria-label="Voo sobre a floresta"></canvas>
+  <div class="rsTop">
+    <button data-home aria-label="Voltar ao menu">←</button>
+    <strong id="rsMap"></strong><span class="meter" id="rescueFps"></span>
+    <button id="rsPause" aria-label="Pausar">Ⅱ</button>
+  </div>
+  <div id="rsHud" hidden>
+    <div class="rsBars"><div><b id="rsFire"></b><i><em id="rsProgress"></em></i></div>
+    <div><b id="rsTank"></b><i><em id="rsWater"></em></i></div></div>
+    <canvas width="240" height="240" id="rsRadar" aria-label="Radar com base, lago e focos"></canvas>
+    <div id="rsInstruments">
+      <span id="rsHeading"></span><b id="rsSpeed"></b>
+      <b id="rsHeight"></b><span id="rsVario" aria-label="Velocidade vertical"></span>
+      <span id="rsCourse"></span>
+    </div>
+    <div id="rsTip"></div>
+    <div class="rsControls">
+      <div class="rsStick"><b id="rsLeftLabel"></b><div class="rsPad" id="rsLeft"><i></i></div><small id="rsLeftHint"></small></div>
+      <div class="rsActions"><button id="rsEngine">Ignição</button><button id="rsFill">Coletar</button><button id="rsAct">Soltar água</button></div>
+      <div class="rsStick"><b id="rsRightLabel"></b><div class="rsPad" id="rsRight"><i></i></div><small id="rsRightHint"></small></div>
+    </div>
+  </div>
+  <div id="rsPanel">
+    <div class="rsCard">
+      <small id="rsTag">BRIGADA AÉREA</small>
+      <div id="rsMode" role="group" aria-label="Missão">
+        <button id="rsFireMode">Incêndio</button>
+        <button id="rsHikeMode">Resgate de trilheiro</button>
+      </div>
+      <div id="rsBriefing">
+      <h2 id="rsTitle">Escolha a aeronave</h2>
+      <p id="rsHelp"></p>
+      <div id="rsFleet"><button id="rsPlane">Avião<small>Asa fixa</small></button>
+        <button id="rsHeli">Helicóptero<small>Voo pairado</small></button></div>
+      <button id="rsTune">Ajustar sensibilidade do avião</button>
+      <p id="rsKeys"></p>
+      <button id="rsGo">Ir à pista</button><button id="rsReset">Reiniciar missão</button>
+      </div>
+      <div id="rsSettings" hidden>
+        <h2>Sensibilidade do avião</h2>
+        <p>Quanto maior o valor, menos você precisa mover o manche na tela.</p>
+        <div id="rsAxes"></div>
+        <label id="rsPitchMode"><input id="rsPull" type="checkbox" checked> Puxar o manche para subir</label>
+        <div class="rsSettingsActions"><button id="rsDefault">Restaurar padrão</button><button id="rsBack">Pronto</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="suite" id="bridges" hidden>
+  <div class="catTop"><button class="back" data-home aria-label="Voltar ao menu">←</button><strong>Pontes do Vale</strong><span id="bridgesFps" class="meter"></span></div>
+  <div class="brLine"><button id="brLevels">Fases ▾</button><strong id="brName"></strong><button id="brHelp" aria-pressed="false">Dica</button></div>
+  <div id="brMap" hidden></div>
+  <div class="brLine brLedger"><span id="brVehicle"></span><b id="brCost"></b></div>
+  <div id="brTrack"><div></div></div>
+  <canvas id="brScene" aria-label="Grade de construção. Ligue dois pontos com um toque em cada um ou arraste."></canvas>
+  <label class="brSpeed" for="brSpeed">Velocidade
+    <input id="brSpeed" type="range" min="75" max="115" step="5" value="100">
+    <output id="brSpeedValue" for="brSpeed">100%</output>
+  </label>
+  <p id="brMessage" role="status"></p>
+  <div id="brTools">
+    <button data-material="road">Pista<small>─ $10 · ╱ $15</small></button>
+    <button data-material="wood">Madeira<small>─ $6 · ╱ $9</small></button>
+    <button data-material="steel">Aço<small>─ $13 · ╱ $19</small></button>
+    <button data-material="erase">Apagar<small>×</small></button>
+  </div>
+  <div class="brLine brActions"><button id="brUndo">↶ Desfazer</button><button id="brReset">Limpar</button><button id="brTest">Testar ▶</button></div>
+  <div id="brResult" hidden><div class="card"><h2 id="brTitle"></h2><strong id="brStars"></strong><p id="brStats"></p><button id="brNext" class="btn"></button><button id="brEdit" class="btn b2">Editar ponte</button><button data-home class="menuLink">Voltar ao menu</button></div></div>
+</section>
+<section id="jigsaw" class="suite" hidden>
+  <div class="catTop"><button class="back" data-home aria-label="Voltar ao menu">←</button><strong>Quebra-cabeça</strong><span id="jigsawFps" class="meter"></span></div>
+  <div id="jgGallery">
+    <h2>Como quer montar?</h2>
+    <div id="jgModes" role="group" aria-label="Modo de montagem">
+      <button id="jgClassic"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5h9a4 4 0 1 1 6 0h8v8a4 4 0 1 0 0 6v8h-8a4 4 0 1 1-6 0H4v-8a4 4 0 1 0 0-6Z"/></svg>Encaixe</button>
+      <button id="jgSliding"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="11" height="11" rx="2"/><rect x="18" y="3" width="11" height="11" rx="2"/><rect x="3" y="18" width="11" height="11" rx="2"/><path d="M18 23h10m-4-4 4 4-4 4"/></svg>Deslizante</button>
+    </div>
+    <small id="jgModeTip"></small>
+    <p>Quantas peças?</p>
+    <div id="jgSizes" aria-label="Quantidade de peças"></div>
+    <label class="jgAction" for="jgFile">＋ Usar minha foto</label>
+    <input id="jgFile" type="file" accept="image/*">
+    <small>A foto fica neste aparelho. Uma nova foto substitui a anterior na galeria.</small>
+    <div id="jgPhotos"></div>
+    <small>Fotografias do Unsplash</small>
+  </div>
+  <div id="jgGame" hidden>
+    <div class="jgLine"><button id="jgBack">Galeria</button><strong id="jgCount"></strong><button id="jgHint" aria-pressed="false">Ver foto</button></div>
+    <canvas id="jgBoard" tabindex="0" aria-label="Quebra-cabeça deslizante. Use as setas para mover as peças em direção ao espaço vazio."></canvas>
+    <div id="jgControls"><span id="jgMoves"></span><button id="jgNumbers" aria-pressed="false">Números</button></div>
+    <div id="jgRack" hidden>
+      <div id="jgTray"><button id="jgPrev" aria-label="Peças anteriores">‹</button><div id="jgChoices"></div><button id="jgNext" aria-label="Próximas peças">›</button></div>
+      <div class="jgLine"><span id="jgPage"></span><button id="jgClue">Dica</button></div>
+    </div>
+    <canvas id="jgDrag" hidden></canvas>
+    <p id="jgTip" role="status"></p>
+    <div id="jgFinish" hidden><h2>Imagem completa!</h2><button class="jgAction" id="jgMore">Escolher outra imagem</button><button id="jgAgain">Montar de novo</button></div>
+  </div>
+  <p id="jgError" role="alert"></p>
+</section>
+<section id="flight" hidden>
+  <div class="flightTop"><button data-home>← Menu</button><strong>Céu de Fogo</strong><button id="expandFlight">Tela cheia</button></div>
+  <div id="flightArea"><span id="flightWait" role="status">Preparando o voo…</span></div>
+</section>
+<section id="cats" class="suite" hidden>
+  <div class="catTop"><button class="back" data-home aria-label="Voltar ao menu">←</button><strong id="catLevel"></strong><span id="catsFps" class="meter"></span></div>
+  <h2>Sudoku de Gatos</h2>
+  <div class="catStats"><span><svg viewBox="0 0 100 100"><use href="#kitty"/></svg><b id="catCount"></b></span><button id="catZoom" aria-controls="catWindow" aria-pressed="false" hidden>Ampliar</button><span id="hearts"></span></div>
+  <div class="rules"><span>1 gato por<br>região</span><span>1 por linha<br>e coluna</span><span>Sem encostar,<br>nem na diagonal</span></div>
+  <p id="catRegions" hidden></p>
+  <div id="catWindow"><div id="board"></div></div>
+  <small id="catPan" hidden>Arraste para ver o restante do tabuleiro.</small>
+  <small>Toque uma vez para marcar ou apagar um X.<br>Toque duas vezes rápido na mesma casa para procurar o gato.</small>
+  <div id="catEnd" hidden><div class="card"><h2 id="catResult"></h2><button class="btn" id="catNext"></button><button data-home class="btn b2">Menu</button></div></div>
+</section>
+<div id="storageWarning" role="alert" hidden>Armazenamento indisponível. Progresso apenas nesta sessão.</div>
+<div id="app" hidden>
+  <div id="top"><button class="rb" data-home aria-label="Voltar ao menu">←</button>
+    <button class="rb" id="rst" aria-label="Reiniciar fase">↻</button>
+    <span class="pill" id="lvl">Fase 1</span>
+    <span class="sp" aria-hidden="true"><i id="progress"></i></span>
+    <span class="pill" id="cnt">0 na fila</span>
+    <span id="appFps" class="meter"></span>
+  </div>
+  <div id="wrap"><canvas id="cv"></canvas></div>
+  <div id="bar">
+    <button class="bo" data-b="shuffle" title="Trocar as cores sem mover os veículos"><svg viewBox="0 0 24 24" fill="none" stroke="#3f7fe0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Misturar<b>∞</b></button>
+    <button class="bo" data-b="heli"><svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M12 5v3M6 12a6 4 0 0 0 12 0 6 4 0 0 0-12 0M18 12h4M9 16l-1 3h8l-1-3"/></svg>Helicóptero<b>∞</b></button>
+    <button class="bo" data-b="sort" title="Reorganizar os veículos no pátio"><svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 12h7M4 18h4M17 4v16M14 17l3 3 3-3"/></svg>Organizar<b>∞</b></button>
+    <button class="bo" data-b="slot"><svg viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 2.5"/><path d="M12 8v8M8 12h8"/></svg>Vaga<b>∞</b></button>
+    <button class="bo" data-b="speed"><svg viewBox="0 0 24 24" fill="#f97316"><path d="M3 5l9 7-9 7zM12 5l9 7-9 7z"/></svg><span id="spd">x1</span></button>
+  </div>
+</div>
+<div id="ov"><div class="card"><div id="card"></div><button class="menuLink" data-home>Voltar ao menu</button></div></div>
+<div id="toast"></div>
+
+<script src="src/core/suite.js"></script>
+<script src="src/games/sudoku-gatos/cats.js"></script>
+<script src="src/games/quebra-cabeca/jigsaw.js"></script>
+<script src="src/games/pontes/bridge-world.js"></script>
+<script src="src/games/pontes/bridges.js"></script>
+<script src="assets/shared/resgate-texturas.js"></script>
+<script src="src/games/brigada/resgate-3d.js"></script>
+<script src="src/games/brigada/resgate.js"></script>
+<script src="src/games/ferrovia/ferrovia-modelo.js"></script>
+<script src="src/games/ferrovia/ferrovia-3d.js"></script>
+<script src="src/games/ferrovia/ferrovia.js"></script>
+<script src="src/games/impulso/impulso-modelo.js"></script>
+<script src="src/games/impulso/impulso-3d.js"></script>
+<script src="src/games/impulso/impulso.js"></script>
+<script src="src/games/estilingue/estilingue-modelo.js"></script>
+<script src="src/games/estilingue/estilingue-3d.js"></script>
+<script src="src/games/estilingue/estilingue.js"></script>
+<script src="src/games/oficina-orbital/oficina-modelo.js"></script>
+<script src="src/games/oficina-orbital/oficina-3d.js"></script>
+<script src="src/games/oficina-orbital/oficina.js"></script>
+<script src="src/games/puzzle-jam-buss/bus.js"></script>
+</body>
+</html>

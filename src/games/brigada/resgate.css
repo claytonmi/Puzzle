@@ -1,0 +1,116 @@
+.rescue{--edge:#37949c;background:linear-gradient(145deg,#6fcdda,#cdf9e2 58%,#fff2af)}
+#rescue{
+ position:fixed;inset:0;background:#163a46;color:white;overflow:hidden;touch-action:none;
+ font:600 14px/1.3 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;
+ --pad:max(12px,env(safe-area-inset-bottom));--top:max(10px,env(safe-area-inset-top));
+ --side:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --glass:#091f2fdf;--line:1px solid #d1efff55;--ice:#8ceaff;--gold:#ffcb58
+}
+#rsView,#rsHud,#rsPanel{position:absolute;inset:0;width:100%;height:100%}
+#rescue button{color:white;background:linear-gradient(#263f51,#0a2232);border:var(--line);font:700 15px system-ui;border-radius:10px;min-height:44px;padding:0 14px;box-shadow:inset 0 1px #ffffff22,0 3px 6px #00132047;cursor:pointer;touch-action:none}
+#rescue button:active{transform:translateY(2px)}
+#rescue button[aria-pressed=true]{background:linear-gradient(#0d645d,#054641);border-color:#65e6bb}
+#rescue button:focus-visible{outline:3px solid #fff}
+.rsTop,.rsBars,.rsControls{display:flex;align-items:center;justify-content:center;gap:10px;position:absolute;left:var(--side);right:var(--side)}
+.rsTop{top:var(--top);z-index:2;margin:auto}
+.rsTop strong{flex:1;text-align:center;font-size:clamp(14px,3.9vw,20px);text-shadow:0 2px 4px #042338,0 0 8px #042338}
+#rescue .rsTop button{width:44px;font-size:20px;padding:0}
+#rescueFps{border-radius:6px;background:var(--glass);border:var(--line)}
+.rsBars{top:calc(51px + var(--top));max-width:450px;margin:auto;gap:6px}
+.rsBars>div{background:var(--glass);border:var(--line);padding:6px 10px;border-radius:9px;flex:1;font-size:12px}
+.rsBars i,.rsBars em{display:block;height:6px;border-radius:2px;background:#020f19;margin-top:4px}
+.rsBars i{position:relative;overflow:hidden}
+.rsBars i:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#091f2fa1 calc(10% - 2px) 10%)}
+.rsBars em{background:#69ebb2;transition:width .15s;margin:0}
+#rsWater{background:#46d8ff}
+#rsRadar{position:absolute;left:var(--side);top:calc(100px + var(--top));width:clamp(94px,26vw,138px);filter:drop-shadow(0 2px 5px #06152266)}
+#rsInstruments{position:absolute;top:calc(100px + var(--top));right:var(--side);display:grid;gap:3px;min-width:106px;padding:7px 10px;background:var(--glass);border:var(--line);border-radius:9px;text-align:right;font-size:14px}
+#rsHeading,#rsVario{color:var(--ice);font-size:12px;letter-spacing:.6px}
+#rsVario.danger{color:#ff8664}
+#rsCourse{color:var(--gold);border-top:1px solid #ffffff3d;padding-top:4px;font-size:13px}
+#rsHud{--stick:clamp(88px,min(29vw,22vh),136px)}
+#rsTip{position:absolute;bottom:calc(var(--pad) + max(154px,var(--stick) + 51px));left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:7px 12px;background:var(--glass);border-radius:7px;border:var(--line);border-left:3px solid var(--gold);text-align:center;font-size:13px;font-weight:700}
+#rsPanel{display:flex;align-items:end;justify-content:center;padding:calc(50px + var(--top)) var(--side) var(--pad);background:linear-gradient(transparent 31%,#04233377)}
+.rsCard{width:min(100%,400px);text-align:center;background:linear-gradient(155deg,#143849f7,#071726f7);border-radius:18px;border:var(--line);padding:16px;max-height:100%;overflow:auto;touch-action:pan-y;box-shadow:0 12px 28px #0217214f}
+#rsTag{color:var(--gold);letter-spacing:2.5px;font-size:11px;font-weight:800}
+.rsCard h2{margin:3px 0 6px;font-size:23px}
+.rsCard p{color:#e1edf3;font:14px/1.4 system-ui;margin:7px 0 12px}
+#rsMode{display:grid;grid-template-columns:4fr 6fr;margin:8px 0 12px;border:var(--line);background:#051725;border-radius:11px;padding:3px}
+#rescue #rsMode button{font-size:13px;min-height:40px;padding:2px 4px;border-radius:8px;box-shadow:none}
+#rescue #rsMode button[aria-pressed=false]{background:none;color:#bdd7e6;border-color:transparent}
+#rescue #rsMode button[aria-pressed=true],#rescue #rsBack{background:var(--gold);color:#291c09;border-color:#ffdc7a}
+#rescue #rsTune{width:100%;margin-bottom:9px;color:var(--ice);background:#081e30;box-shadow:none;font-size:13px}
+#rsAxes label{display:block;text-align:left;margin-top:7px;font-size:14px}
+#rsAxes output{float:right;color:var(--ice)}
+#rsAxes input{width:100%;display:block;height:38px;accent-color:var(--gold);touch-action:none;cursor:pointer;margin:0}
+.rsSettingsActions{display:flex;gap:8px}
+#rescue .rsSettingsActions button{flex:1;font-size:13px;padding:0 4px}
+#rsFleet{display:flex;gap:8px;margin:4px 0 10px}
+#rescue #rsFleet button{flex:1;padding:8px 2px}
+#rsFleet small{color:#b6dbe5;font-size:11px;display:block}
+#rsPitchMode{display:flex;gap:8px;justify-content:center;align-items:center;cursor:pointer;min-height:32px;margin:-3px 0 7px;font-size:13px}
+#rsPull{width:18px;height:18px;accent-color:#73e7c6;margin:0}
+#rsKeys{display:none;color:#add9ed;font-size:12px}
+@media(pointer:fine) and (min-width:760px) and (min-height:481px){#rsKeys{display:block}}
+#rescue #rsGo,#rescue #rsReset{width:100%;min-height:45px}
+#rescue #rsReset{background:transparent;box-shadow:none;margin-top:6px}
+.rsControls{bottom:var(--pad);max-width:670px;margin:auto;justify-content:space-between;gap:4px;align-items:end}
+.rsStick{width:var(--stick);text-align:center;text-shadow:0 1px 4px #000}
+.rsStick b,.rsStick small{display:block;line-height:21px;background:var(--glass);border-radius:6px;font-size:clamp(10px,2.8vw,12px);white-space:nowrap}
+.rsPad{position:relative;width:100%;height:var(--stick);border-radius:50%;background:linear-gradient(#efffff59,#efffff59) center/1px 82% no-repeat,linear-gradient(#efffff59,#efffff59) center/82% 1px no-repeat,radial-gradient(#224054ad,#071929e8);border:2px solid #c5e9fa93;touch-action:none;box-shadow:inset 0 1px 10px #061827}
+.rsPad:before{content:"";position:absolute;inset:8%;border:1px dashed #c8e6fe87;border-radius:50%}
+.rsPad i{position:absolute;top:50%;left:50%;width:37%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;border:2px solid #fff9;box-shadow:0 3px 6px #0007,inset 0 -4px 6px #82470076;background:radial-gradient(at 40% 20%,#fff2be,#ffb32e 58%,#c56a17)}
+.rsPad.lever{border-radius:14px;background:
+ repeating-linear-gradient(transparent 0 8%,#ffffff78 8% 10%) center/82% 80% no-repeat,
+ linear-gradient(#68f6c7,#ffbd4f) center/5px 75% no-repeat,var(--glass)}
+.rsPad.lever i{width:61%;height:21%;border-radius:6px;background:linear-gradient(#ffdd86,#eda534 75%,#bc681b)}
+.rsPad.lever:before{inset:53.7% 3% auto;border:1px solid var(--ice);height:9.8%;background:#40caffb0;border-radius:4px;box-shadow:0 0 7px #0ac6ff}
+.rsActions{display:grid;gap:6px;width:clamp(95px,30vw,146px)}
+#rescue .rsActions button{padding:0 2px;min-height:44px;font-size:clamp(12px,3.4vw,15px)}
+#rescue #rsFill{background:linear-gradient(#167fae,#085580)}
+#rescue #rsFill[aria-pressed=true]{background:#04764e}
+#rescue #rsAct,#rescue #rsGo{background:linear-gradient(#ffdc75,#ffa822);color:#35200e;font-weight:800;box-shadow:0 3px #a85615}
+#rescue #rsAct[aria-pressed=true]{background:#0c7154;color:white;border-color:#65e6bb;box-shadow:0 3px #054637}
+#rescue #rsAct:disabled,#rescue #rsFill:disabled{background:#102c40df;color:#bbd0dc;box-shadow:none;cursor:default}
+@media(orientation:landscape){
+ #rsPanel{justify-content:flex-end;align-items:center}
+ .rsCard{width:min(43%,410px)}
+ .rsControls{max-width:1100px}
+}
+@media(orientation:portrait) and (max-height:690px),(orientation:landscape) and (max-height:560px){
+ .rsCard{padding:10px 12px}.rsCard h2{font-size:18px;margin:0}.rsCard p{font-size:12px;margin:4px 0 7px}
+ #rsFleet{margin:3px 0 6px}#rescue #rsFleet button{padding:4px 2px}
+ #rsPitchMode{font-size:12px;margin:-3px 0 3px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #rsHud{--stick:clamp(80px,25vh,124px)}
+ .rsBars{right:auto;width:140px;display:grid;grid-template-columns:1fr;gap:4px}
+ .rsBars>div{padding:4px 9px;font-size:12px}
+ #rsInstruments{top:calc(51px + var(--top));font-size:12px;gap:2px}
+ #rsRadar{top:calc(130px + var(--top));width:clamp(72px,19vh,92px)}
+ #rsTip{bottom:auto;top:calc(51px + var(--top));max-width:42%;font-size:12px;padding:5px 9px}
+ .rsActions{width:auto;display:flex;gap:6px}
+ #rescue .rsActions button{width:clamp(76px,15vw,112px);font-size:13px}
+}
+@media(orientation:landscape) and (max-height:378px){
+ #rsRadar{top:calc(50px + var(--top));left:calc(var(--side) + 133px);width:74px}
+ .rsBars{width:128px}
+ #rsTip{max-width:36%;left:56%}
+ #rsHud{--stick:80px}
+}
+@media(orientation:landscape) and (max-height:378px) and (max-width:660px){
+ .rsBars{width:108px}#rsRadar{left:calc(var(--side) + 110px);width:62px}
+ #rsTip{max-width:30%}
+}
+@media(orientation:landscape) and (max-height:475px){
+ #rsTag,#rsBriefing h2,#rsSettings p{display:none}
+ #rsMode{margin:0 0 5px}
+ #rescue #rsTune{margin:0 0 5px;min-height:36px}
+ #rsAxes label{display:grid;grid-template-columns:110px auto;align-items:center;margin:0;font-size:12px}
+ #rsAxes output{grid-column:1;grid-row:2;float:none}
+ #rsAxes input{grid-column:2;grid-row:1/3;height:42px}
+ #rsPitchMode{margin:0 0 5px}
+ #rsBriefing:has(#rsFleet[hidden]) h2{display:block}
+ #rescue #rsReset{min-height:38px;margin-top:4px}
+}
+@media(max-width:365px){.rsControls{left:5px;right:5px}}
