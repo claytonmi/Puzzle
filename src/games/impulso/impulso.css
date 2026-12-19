@@ -52,7 +52,7 @@
 #ipDetail{white-space:pre-line;color:#d4e3eb;line-height:1.55}
 #ipActions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
 #impulse:has(#ipHUD:not([hidden])) #ipTop strong{display:none}
-#ipHUD{--size:clamp(98px,31vh,172px);text-shadow:0 1px 4px #061320}
+#ipHUD{--size:calc(clamp(98px,31vh,172px) + var(--touch-extra));text-shadow:0 1px 4px #061320}
 #ipStrip,#ipData,#ipHint,#ipFuel{position:absolute;background:var(--glass);border:var(--border);border-radius:12px;padding:8px 13px}
 #ipStrip{left:50%;transform:translateX(-50%)}
 #ipStrip{top:10px;width:min(42%,440px);display:grid;gap:4px}
@@ -70,7 +70,7 @@
 #impulse #ipGas.on{background:radial-gradient(#ffbc41,#dd4714 68%,#602014 70%);box-shadow:0 0 30px #ff6e21bd}
 #ipGas.on svg{color:#fff}
 #ipStick{right:max(5vw,var(--pad));background:radial-gradient(#092333ba 60%,#05151ce0 62%),linear-gradient(transparent 49%,#fff6 50%,transparent 51%),linear-gradient(90deg,transparent 49%,#fff6 50%,transparent 51%);border:2px solid #b4fffcac;box-shadow:0 6px 19px #05112170}
-#ipStick i{display:block;width:calc(var(--size)*.44);aspect-ratio:1;border:2px solid #bafff4;border-radius:50%;background:radial-gradient(ellipse at 35% 20%,#78dfcc,#267d83 60%,#12535c);box-shadow:0 5px 12px #0009}
+#ipStick i{display:block;width:calc(var(--size)*.44 + var(--touch-extra)*.56);aspect-ratio:1;border:2px solid #bafff4;border-radius:50%;background:radial-gradient(ellipse at 35% 20%,#78dfcc,#267d83 60%,#12535c);box-shadow:0 5px 12px #0009}
 #ipMark{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;color:#ffebbd}
 #ipMark i{width:23px;height:23px;border:3px solid #ffba46;transform:rotate(45deg);box-shadow:0 0 0 1px #321711,inset 0 0 0 1px #321711}
 #ipMark span{margin-top:7px;white-space:nowrap;padding:2px 6px;background:#301709e0;font-size:11px;border-radius:5px}

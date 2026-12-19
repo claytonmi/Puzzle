@@ -16,7 +16,7 @@
 #brTrack div{background:linear-gradient(90deg,#0ba491,#56ce72);height:100%;border-radius:8px;transition:width .15s}
 #brScene{display:block;width:100%;height:auto;border-radius:19px;touch-action:none;cursor:crosshair;box-shadow:0 4px #bda08c,0 8px 14px #68462e26}
 .brSpeed{display:flex;align-items:center;gap:10px;margin:9px 3px 0;font-size:14px;font-weight:800;color:#463959}
-#brSpeed{flex:1;min-width:0;width:0;height:36px;margin:0;accent-color:#008c80}
+#brSpeed{flex:1;min-width:0;width:0;height:calc(36px + var(--touch-extra));margin:0;accent-color:#008c80}
 #brSpeedValue{min-width:4ch;text-align:right;color:#00776e}
 #brMessage{min-height:3.8em;margin:3px 3px 4px;line-height:1.28;font-size:clamp(14px,3.6vw,17px);color:#463959}
 #brTools{margin:4px 0 18px;align-items:stretch}
@@ -41,4 +41,23 @@
   #brMessage{font-size:13px}
   #brMap{position:absolute;inset:52px 5% auto;padding:12px;background:#fff4e2;border-radius:16px;z-index:1}
   #bridges button:not(.btn,.menuLink){padding:6px 3px}
+}
+@media(pointer:coarse),(hover:none){
+  #bridges #brTools button{padding-block:calc(9px + var(--touch-extra)/2)}
+  #bridges .brActions button{padding-block:calc(13px + var(--touch-extra)/2)}
+  @media(orientation:landscape) and (max-height:540px){
+    #bridges{align-content:safe center;row-gap:2px}
+    #bridges .brLine,#brTrack,#brTools,.brSpeed,#brMessage{margin-block:0}
+    #bridges .brActions button{padding-block:calc(6px + var(--touch-extra)/2)}
+    #brTools small{font-size:11px;line-height:1.15}
+    #brTools button:before{margin:0 auto 4px}
+    #brMessage{min-height:0}
+  }
+  @media(orientation:landscape) and (max-height:360px){
+    #bridges{padding-block:3px}
+    #bridges #brTools button{padding-block:10px;font-size:13px}
+    #brMessage{font-size:12px}
+    #brTrack{height:5px}
+    #brScene{max-width:125vh}
+  }
 }

@@ -47,9 +47,13 @@ let ctx = canvas.getContext('2d', { alpha: false }); // let: a cached drawing sw
 const QUALITY = [1, 0.8, 0.65, 0.5];
 const CHECK = !!window.GAME_CLOCK; // a check's run: fixed resolution, so its shots are the same every time
 let qLevel = Math.max(0, Math.min(QUALITY.length - 1, Number(params.get('q')) || 0)), PXR = 1; // ?q=N: a check starts at quality level N
+let touchRadiusExtra = 0;
 function fit() { // fills the window at any size and pixel ratio
   W = Math.max(960, Math.round(H * innerWidth / Math.max(1, innerHeight)));
   const k = Math.min(innerWidth / W, innerHeight / H);
+  // O canvas usa 720 unidades de altura. Converta os 12 px de diâmetro da
+  // coletânea para o raio lógico, sem depender da resolução de renderização.
+  touchRadiusExtra = matchMedia('(pointer:coarse), (hover:none)').matches ? Math.min(24, 6 / k) : 0;
   const r = k * Math.min(devicePixelRatio || 1, CONFIG.render_dpr_max.value) * QUALITY[qLevel];
   PXR = r; clearCaches();
   canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
@@ -136,8 +140,9 @@ const stick = { active: false, id: -1, ox: 0, oy: 0, x: 0, y: 0, t0: 0, maxMag: 
 let uiTap = false, uiPos = { x: -1, y: -1 }, flick = null, touchSeen = false;
 const btn = { fire: { x: 0, y: 0, r: 82 }, bomb: { x: 0, y: 0, r: 64 }, pause: { x: 0, y: 0, r: 30 }, mute: { x: 0, y: 0, r: 30 } };
 function layout() {
+  btn.fire.r = 82 + touchRadiusExtra; btn.bomb.r = 64 + touchRadiusExtra;
   btn.fire.x = 150; btn.fire.y = H - 150;
-  btn.bomb.x = 330; btn.bomb.y = H - 115;
+  btn.bomb.x = 330 + 2 * touchRadiusExtra; btn.bomb.y = H - 115;
   btn.pause.x = W - 50; btn.pause.y = 46;
   btn.mute.x = W - 120; btn.mute.y = 46;
 }
@@ -173,7 +178,7 @@ canvas.addEventListener('pointermove', e => {
   const p = toLogical(e); q.x = p.x; q.y = p.y;
   if (q.role === 'stick') {
     stick.x = p.x; stick.y = p.y;
-    stick.maxMag = Math.max(stick.maxMag, Math.min(1, Math.hypot(p.x - stick.ox, p.y - stick.oy) / tune.stick_radius));
+    stick.maxMag = Math.max(stick.maxMag, Math.min(1, Math.hypot(p.x - stick.ox, p.y - stick.oy) / stickRadius()));
   }
 });
 function endPointer(e) {
@@ -192,11 +197,12 @@ function goFullscreen() {
   parent.flightFullscreen();
 }
 const portrait = () => touchSeen && innerHeight > innerWidth;
+function stickRadius() { return tune.stick_radius + touchRadiusExtra; }
 function readInput() { // one stick vector (screen right = +x, screen down = +y) and the two buttons
   let jx = 0, jy = 0;
   if (stick.active) {
     const dx = stick.x - stick.ox, dy = stick.y - stick.oy, d = Math.hypot(dx, dy);
-    const m = Math.min(1, d / tune.stick_radius);
+    const m = Math.min(1, d / stickRadius());
     if (d > 0) { jx = dx / d * m; jy = dy / d * m; }
   } else {
     if (down.has('ArrowRight') || down.has('KeyD')) jx += 1;
@@ -2160,7 +2166,7 @@ function drawControls() {
     drawInto(btnC, PXR, 0, H - BTN_H, () => { ctx.clearRect(0, H - BTN_H, BTN_W, BTN_H); drawButtons(firing, ready, ring); });
   }
   ctx.drawImage(btnC, 0, H - BTN_H, BTN_W, BTN_H);
-  const R = tune.stick_radius;
+  const R = stickRadius();
   const ox = stick.active ? stick.ox : W - 190, oy = stick.active ? stick.oy : H - 170;
   let kx = ox, ky = oy;
   if (stick.active) { const dx = stick.x - ox, dy = stick.y - oy, d = Math.hypot(dx, dy), m = Math.min(d, R); if (d > 0) { kx = ox + dx / d * m; ky = oy + dy / d * m; } }
@@ -2168,7 +2174,7 @@ function drawControls() {
   ctx.fillStyle = 'rgba(30,34,24,0.45)'; ctx.beginPath(); ctx.arc(ox, oy, R + 14, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = 'rgba(241,234,210,0.6)'; ctx.lineWidth = 3; ctx.stroke();
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; ctx.fillStyle = 'rgba(241,234,210,0.6)'; ctx.beginPath(); ctx.moveTo(ox + Math.cos(a) * (R + 8), oy + Math.sin(a) * (R + 8)); ctx.lineTo(ox + Math.cos(a + 0.12) * (R - 6), oy + Math.sin(a + 0.12) * (R - 6)); ctx.lineTo(ox + Math.cos(a - 0.12) * (R - 6), oy + Math.sin(a - 0.12) * (R - 6)); ctx.fill(); }
-  ctx.fillStyle = 'rgba(181,194,122,0.92)'; ctx.beginPath(); ctx.arc(kx, ky, 38, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(181,194,122,0.92)'; ctx.beginPath(); ctx.arc(kx, ky, 38 + touchRadiusExtra, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = 'rgba(20,24,14,0.8)'; ctx.lineWidth = 3; ctx.stroke();
   ctx.save(); ctx.translate(kx, ky); ctx.scale(0.75, 0.75); drawPlayerPlaneIcon('#3f4b2a'); ctx.restore();
   ctx.globalAlpha = 1;
@@ -2177,7 +2183,7 @@ function drawControls() {
   ctx.fillStyle = 'rgba(12,14,10,0.6)'; roundRect(ox - 62, oy - R - 44, 124, 26, 8); ctx.fill();
   text(rollReady ? 'ROLAR: PRONTO' : 'ROLAR...', ox, oy - R - 31, 16, rollReady ? '#9be37a' : '#d9d1b6', 'center', 'normal');
 }
-const BTN_W = 480, BTN_H = 272;
+const BTN_W = 500, BTN_H = 296;
 function drawButtons(firing, ready, ring) {
   const p = state.p, f = btn.fire;
   ctx.fillStyle = firing ? 'rgba(200,120,30,0.55)' : 'rgba(30,34,24,0.5)'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();

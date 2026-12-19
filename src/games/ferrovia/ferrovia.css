@@ -87,11 +87,11 @@
  #trNav{top:var(--top);width:min(37%,380px)}
  #trSigns{top:calc(var(--top) + 45px);left:var(--side);transform:none}
 #train:has(#trHud:not([hidden])) #trTitle{visibility:hidden}
- #trSwitches{right:calc(var(--side) + 84px);left:auto;bottom:var(--foot);width:calc(50% - 180px);display:grid;grid-template-columns:1fr 1fr}
+ #trSwitches{right:calc(var(--side) + 84px + var(--touch-extra));left:auto;bottom:var(--foot);width:calc(50% - 180px);display:grid;grid-template-columns:1fr 1fr}
  #train #trSwitches button{font-size:12px;padding:4px}
  #trNotice{bottom:auto;top:calc(var(--top) + 74px);max-width:55%}
  #trConsole{max-width:none}
- #trCenter{position:absolute;left:90px}
+ #trCenter{position:absolute;left:calc(90px + var(--touch-extra))}
 
 }
 @media(orientation:landscape) and (max-height:500px){
@@ -112,7 +112,7 @@
  #trSwitches{max-width:190px}
 }
 @media(orientation:landscape) and (max-width:660px){
- #trSwitches{width:124px;right:calc(var(--side) + 78px)}
+ #trSwitches{width:124px;right:calc(var(--side) + 78px + var(--touch-extra))}
  #trCenter{margin-right:86px}
  #train #trSwitches button{font-size:11px}
 }
@@ -139,4 +139,17 @@
 }
 @media(orientation:portrait){
  #trHud.rearView #trNotice{top:calc(var(--top) + 155px);bottom:auto}
+}
+@media(pointer:coarse),(hover:none){
+ .trStick{width:calc(75px + var(--touch-extra))}
+ .trStick div{height:calc(116px + var(--touch-extra));margin-block:8px}
+ .trStick i{height:calc(20px + var(--touch-extra))}
+ #train :is(#trSwitches button,#trService){min-height:calc(42px + var(--touch-extra))}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .trStick div{height:calc(96px + var(--touch-extra))}
+}
+@media(orientation:portrait) and (pointer:coarse),(orientation:portrait) and (hover:none){
+ #trSwitches{bottom:calc(var(--foot) + 180px + var(--touch-extra))}
+ #trNotice{bottom:calc(var(--foot) + 232px + var(--touch-extra)*2)}
 }

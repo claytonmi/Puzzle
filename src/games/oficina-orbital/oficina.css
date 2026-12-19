@@ -29,8 +29,19 @@
 #obSnap{width:14vw;left:50%;height:3px;padding:0;box-shadow:0 0 9px var(--mint)}
 #obPower,#obStick{bottom:max(9px,env(safe-area-inset-bottom));width:var(--side)}
 #obThrottle{width:100%;margin:.4em 0;accent-color:var(--mint)}
-#obStick{width:min(17vw,29vh);aspect-ratio:1;justify-content:center;border-radius:50%;border:2px solid #8fcaf699;background:linear-gradient(transparent 49%,#6b9abb70 49% 51%,transparent 51%),linear-gradient(90deg,transparent 49%,#6b9abb70 49% 51%,transparent 51%),#0a1836ce;touch-action:none}
-#obStick i{width:42%;height:42%;border-radius:50%;background:radial-gradient(at 35% 20%,#c0f8ff,#19b5a7 52%,#14536d);border:2px solid #b8fff6}
+#obStick{width:calc(min(17vw,29vh) + var(--touch-extra));aspect-ratio:1;justify-content:center;border-radius:50%;border:2px solid #8fcaf699;background:linear-gradient(transparent 49%,#6b9abb70 49% 51%,transparent 51%),linear-gradient(90deg,transparent 49%,#6b9abb70 49% 51%,transparent 51%),#0a1836ce;touch-action:none}
+#obStick i{width:calc(42% + var(--touch-extra)*.58);aspect-ratio:1;border-radius:50%;background:radial-gradient(at 35% 20%,#c0f8ff,#19b5a7 52%,#14536d);border:2px solid #b8fff6}
+@media(pointer:coarse),(hover:none){
+  #obThrottle{height:28px}
+  #orbital :is(#obControls,#obPower) button{min-height:calc(2.8em + var(--touch-extra));padding-inline:calc(.7em + var(--touch-extra)/2)}
+  #obPower{width:calc(var(--side) + var(--touch-extra))}
+  @media(max-height:365px){
+    #orbital #obFlight .obRight{gap:2px;padding:4px}
+    #obStatus{line-height:1.15}
+    #orbital #obControls button{padding-inline:6px}
+    #obControls{max-width:44%;white-space:normal}
+  }
+}
 #obDialog,#obTurn{display:grid;place-items:center;background:#02091cc9;padding:12px;z-index:4}
 #obDialog article{width:min(94%,470px);max-height:100%;overflow:auto;touch-action:pan-y;padding:1.25em;gap:1em}
 #obDialog h2{margin:0;color:var(--mint)}

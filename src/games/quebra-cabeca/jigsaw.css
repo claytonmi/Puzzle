@@ -35,7 +35,9 @@
 #jgModes button{display:flex;gap:6px;align-items:center;justify-content:center;flex:1;padding:13px 2px;font-size:clamp(14px,4vw,17px)}
 #jgModes svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linejoin:round;stroke-linecap:round}
 #jgBoard.classic{width:min(100%,calc(52vh * var(--ratio)));aspect-ratio:auto;cursor:pointer}
-#jgTray>button{font:700 30px/1 system-ui;padding:14px 9px}
+#jgTray>button{font:700 30px/1 system-ui;padding:calc(14px + var(--touch-extra)/2) calc(9px + var(--touch-extra)/2)}
+#jgGame .jgLine button,#jgNumbers{padding:calc(10px + var(--touch-extra)/2)}
+#jgGame .jgLine button{min-width:calc(75px + var(--touch-extra))}
 #jgChoices{display:grid;grid-template-columns:repeat(4,1fr);flex:1;gap:4px;touch-action:none}
 #jgChoices button{padding:0;background:#e8e2fc;touch-action:none;cursor:grab}
 #jgChoices canvas{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 2px 1px #23184340)}

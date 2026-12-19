@@ -767,7 +767,7 @@ function hDrawMiniMap(x, y, size) {
 function hDrawControls() {
   const p = HS.p, firing = [...pointers.values()].some(q => q.role === 'fire') || down.has('Space');
   const ready = p.misCd <= 0, ring = ready ? 1 : Math.floor((1 - p.misCd / tune.h_missile_cd) * 30) / 30;
-  widget('hbt|' + W + '|' + firing + '|' + ring, 0, H - 272, 480, 272, () => {
+  widget('hbt|' + W + '|' + firing + '|' + ring, 0, H - BTN_H, BTN_W, BTN_H, () => {
     const f = btn.fire, b = btn.bomb;
     ctx.fillStyle = firing ? 'rgba(200,120,30,0.55)' : 'rgba(30,34,24,0.5)'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,107,0.85)'; ctx.lineWidth = 4; ctx.stroke();
     ctx.save(); ctx.translate(f.x, f.y - 8); ctx.strokeStyle = '#ffd36b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 20, 0, 7); ctx.moveTo(-32, 0); ctx.lineTo(-10, 0); ctx.moveTo(32, 0); ctx.lineTo(10, 0); ctx.moveTo(0, -32); ctx.lineTo(0, -10); ctx.moveTo(0, 32); ctx.lineTo(0, 10); ctx.stroke(); ctx.restore();
@@ -777,12 +777,12 @@ function hDrawControls() {
     ctx.save(); ctx.translate(b.x, b.y - 8); ctx.rotate(-0.6); ctx.scale(2.6, 2.6); drawMissile(); ctx.restore();
     text('MÍSSIL', b.x, b.y + 42, 18, '#fff1c2');
   });
-  const R = tune.stick_radius, ox = stick.active ? stick.ox : W - 190, oy = stick.active ? stick.oy : H - 170;
+  const R = stickRadius(), ox = stick.active ? stick.ox : W - 190, oy = stick.active ? stick.oy : H - 170;
   let kx = ox, ky = oy;
   if (stick.active) { const dx = stick.x - ox, dy = stick.y - oy, d = Math.hypot(dx, dy), m = Math.min(d, R); if (d > 0) { kx = ox + dx / d * m; ky = oy + dy / d * m; } }
   ctx.globalAlpha = stick.active ? 0.95 : 0.65;
   ctx.fillStyle = 'rgba(30,34,24,0.45)'; ctx.beginPath(); ctx.arc(ox, oy, R + 14, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(241,234,210,0.6)'; ctx.lineWidth = 3; ctx.stroke();
-  ctx.fillStyle = 'rgba(181,194,122,0.92)'; ctx.beginPath(); ctx.arc(kx, ky, 38, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(20,24,14,0.8)'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = 'rgba(181,194,122,0.92)'; ctx.beginPath(); ctx.arc(kx, ky, 38 + touchRadiusExtra, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(20,24,14,0.8)'; ctx.lineWidth = 3; ctx.stroke();
   ctx.save(); ctx.translate(kx, ky); ctx.rotate(-Math.PI / 2); ctx.scale(2.6, 2.6); drawHeliBody(false); ctx.restore();
   ctx.globalAlpha = 1;
   if (!stick.active) text('VOAR', ox, oy + R + 32, 18, '#fff1c2');

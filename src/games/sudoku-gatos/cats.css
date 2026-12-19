@@ -13,7 +13,7 @@
 #cats .catTop,#cats .rules,#cats small{margin-inline:8px}
 #cats h2{margin:6px auto 10px}
 #cats .rules{margin-block:12px;padding-block:8px}
-#catZoom{min-height:40px;border:none;border-radius:20px;background:#5141bc;color:white;font-size:14px;font-weight:700;padding:0 14px;box-shadow:0 3px #34277e}
+#catZoom{min-height:calc(40px + var(--touch-extra));border:none;border-radius:20px;background:#5141bc;color:white;font-size:14px;font-weight:700;padding:0 calc(14px + var(--touch-extra)/2);box-shadow:0 3px #34277e}
 #catZoom[aria-pressed=true]{background:#126a63;box-shadow:0 3px #094640}
 #catWindow{width:100%;aspect-ratio:1;overflow:hidden;background:white;border-radius:12px;box-shadow:0 4px #eadbce,0 8px 15px #6c42621a}
 #catWindow.expanded{overflow:auto;overscroll-behavior:contain;max-height:58vh;max-height:58dvh}
