@@ -44,8 +44,11 @@ function createRescueScene(canvas){
     uniform sampler2D sky,rock,grass,pine,turbulence,horizon,groundLight;
     uniform vec4 view;
     uniform vec3 lake;
+    uniform float relevo;
+    ${Efeitos3D.glsl}
     vec3 environment(vec3 ray){
-      return texture2D(sky,vec2(atan(ray.x,ray.z)*.159155+.5, .5-asin(clamp(ray.y,-1.,1.))*.31831)).rgb;
+      vec3 foto=texture2D(sky,fxUV(ray)).rgb;
+      return sqrt(min(fxDomo(foto*foto,ray,1.),vec3(1.)));
     }
     float cloud(vec2 q){return texture2D(turbulence,q).r;}
     // Iluminação em espaço de mundo. A mesma direção define o brilho e as sombras.
@@ -54,11 +57,10 @@ function createRescueScene(canvas){
       vec3 N=normalize(norm);
       if(dot(N,ray)>0.)N=-N;
       float key=max(dot(N,lightDir),0.);
-      float rim=pow(1.-max(0.,dot(N,-ray)),4.);
-      float sparkle=pow(max(0.,dot(N,normalize(lightDir-ray))),40.);
       vec3 ambient=mix(vec3(.35,.30,.24),vec3(.58,.67,.78),N.y*.5+.5);
+      ambient*=.66+.36*fxDifusa(N);
       vec3 painted=base*(ambient+vec3(.72,.62,.46)*key);
-      return painted+gloss*(.10*rim+sparkle*.57)*vec3(1.,.94,.86);
+      return fxSoma(painted,gloss*fxBrilho(N,ray,.62-.4*gloss,.055));
     }
     vec3 relief(vec3 q,vec3 normal){
       vec3 w=pow(abs(normal),vec3(4.));
@@ -78,6 +80,21 @@ function createRescueScene(canvas){
         gl_FragColor=vec4(.016,.034,.051,.44);
         return;
       }
+      // Relevo procedural do cenário. As peças móveis ficam lisas para o grão não escorregar.
+      float longe=1./gl_FragCoord.w;
+      vec4 grao=vec4(.5,0.,0.,0.);
+      if(relevo>0.&&(material<1.5||material>8.5&&material<9.5||material>13.5&&material<14.5)){
+        bool solo=material>.5&&material<1.5;
+        float freq=solo?.34:material>13.5?2.6:1.9,perto=fxFoco(longe,freq);
+        if(perto>0.){
+          grao=fxFractal(p*freq);
+          float forca=solo?.16+.3*smoothstep(.12,.5,1.-abs(N.y)):material>13.5?.09:material>8.5?.24:.05;
+          N=fxBump(N,grao.yzw,forca*perto);
+          grao.x=mix(.5,grao.x,perto);
+        }
+        // Ondulações largas dão volume às encostas distantes.
+        if(solo&&longe<900.)N=fxBump(N,fxRuido(p*.052).yzw,.34*smoothstep(2.,24.,p.y)*(1.-smoothstep(500.,900.,longe)));
+      }
       if(material>14.5){
         float edge=length(c.xy-.5)+.44*(cloud(c.xy*.44+vec2(c.z,-clock*.12))-.5);
         alpha=(1.-smoothstep(.17,.5,edge))*(1.-smoothstep(.48,1.,c.z))*.83;
@@ -85,7 +102,7 @@ function createRescueScene(canvas){
       }else if(material>13.5){
         vec2 plane=vec2(p.x*.87+p.z*.5,p.y);
         float patina=texture2D(rock,plane*.13).r;
-        color=finish(c*(.79+.35*patina+.067*cloud(plane*vec2(.18,.031))),ray,N,.11);
+        color=finish(c*(.72+.14*grao.x+.35*patina+.067*cloud(plane*vec2(.18,.031))),ray,N,.11);
         color*=.69+.31*smoothstep(0.,1.7,p.y);
       }else if(material>12.5){
         float r=length(c.xy-.5)*2.;
@@ -103,7 +120,7 @@ function createRescueScene(canvas){
         color=mix(vec3(.62,.84,.94),vec3(1.),mist);
       }else if(material>8.5){
         float grain=texture2D(rock,p.xz*.165).r;
-        color=c*(.59+.65*grain+cloud(p.xz*.035)*.14);
+        color=finish(c*(.44+.5*grain+.3*grao.x),ray,N,.04);
       }else if(material>7.5){
         vec3 reflected=reflect(ray,N);
         vec3 env=environment(reflected);
@@ -135,14 +152,15 @@ function createRescueScene(canvas){
         gl_FragColor=vec4(c,1.);return;
       }else if(material>2.5){
         vec3 skyColor=environment(ray);
-        float sun=pow(max(0.,dot(ray,lightDir)),18.);
-        gl_FragColor=vec4(mix(skyColor,vec3(.91,.93,.94),.58*(1.-smoothstep(.0,.35,ray.y)))+sun*.28,1.);
+        gl_FragColor=vec4(mix(skyColor,vec3(.80,.87,.93),.62*(1.-smoothstep(.0,.30,ray.y))),1.);
         return;
       }else if(material>1.5){
         vec2 uv=p.xz;
         float a=cloud(uv*vec2(.021,.086)+clock*.038);
         float b=cloud(uv*vec2(.047,.18)-clock*.068);
         vec3 ripples=normalize(vec3((a-.5)*.22,1.,(b-.5)*.29));
+        float calma=fxFoco(longe,.55);
+        if(calma>0.)ripples=fxBump(ripples,fxFractal(vec3(uv.x*.34,clock*.55,uv.y*.55)).yzw,.085*calma);
         vec3 r=reflect(ray,ripples);
         float shore=smoothstep(lake.z-15.,lake.z+1.,length(p.xz-lake.xy)+a*2.);
         vec3 depth=mix(vec3(.019,.28,.34),vec3(.19,.66,.57),shore);
@@ -153,7 +171,7 @@ function createRescueScene(canvas){
         color=mix(depth,env,.23+.75*pow(1.-abs(ray.y),2.));
         color+=.25*(chop-.5)*vec3(.62,.87,1.);
         color+=vec3(.83,.96,1.)*smoothstep(.78,.93,chop)*shore*.55;
-        color+=vec3(1.,.89,.65)*pow(max(0.,dot(r,lightDir)),108.)*1.6;
+        color=fxSoma(color,.05*max(fxReflexo(r,.18)-1.5,0.));
         color+=(b-.5)*.10+shore*smoothstep(.71,.95,a)*.31;
       }else if(material>.5){
         float n=cloud(p.xz*.007);
@@ -163,7 +181,7 @@ function createRescueScene(canvas){
         float slope=1.-abs(N.y);
         color=mix(field,stone*.98,smoothstep(12.,50.,p.y+38.*slope+26.*(n-.5)));
         color=mix(color,vec3(.93,.95,.99),smoothstep(86.,113.,p.y+n*36.-slope*44.));
-        color=finish(color*(.76+.56*texture2D(grass,p.xz*.1).g),ray,N,.03);
+        color=finish(color*(.61+.3*grao.x+.56*texture2D(grass,p.xz*.1).g),ray,N,.03);
         color*=vec3(.96,1.,1.06)*(.80+.38*cloud(p.xz*.002+clock*.0004));
         color*=.83+.29*smoothstep(.1,.85,cloud(p.xz*.032));
       }else{
@@ -185,6 +203,8 @@ function createRescueScene(canvas){
   // Texturas locais, com mipmaps para reduzir a cintilação à distância.
   let seed=183;
   const random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
+  Efeitos3D.ligar(gl,program,7,-.556,-.232);
+  const relevo=uniform('relevo');
   const textureUnits=[];
   function texture(name,unit,source,placeholder){
     const tex=textureUnits[unit]??(textureUnits[unit]=gl.createTexture());
@@ -866,7 +886,9 @@ function createRescueScene(canvas){
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform3f(waterCenter,m.lake.x,m.lake.z,m.lakeRadius);
+    gl.uniform1f(relevo,1);
     drawBuffer(fixed,staticSize);
+    gl.uniform1f(relevo,0);
     drawTrees(camX,camZ,yaw);
     aircraft(s);
     const planeSize=upload(moving,gl.DYNAMIC_DRAW);

@@ -12,7 +12,7 @@ O progresso fica no armazenamento local de cada navegador ou instalação Androi
 
 | Pasta | Conteúdo |
 | --- | --- |
-| [src/core](src/core/) | Menu, navegação, estilos comuns, salvamento e medidor de FPS |
+| [src/core](src/core/) | Menu, navegação, estilos comuns, salvamento, medidor de FPS e efeitos gráficos |
 | [src/games](src/games/) | Lógica, controles, modelos e estilos de cada jogo |
 | [assets](assets/) | Recursos usados durante a execução, incluindo fotos, sons, modelos e biblioteca 3D |
 | [art](art/) | Texturas e imagens originais para processamento |
@@ -37,6 +37,8 @@ O progresso fica no armazenamento local de cada navegador ou instalação Androi
 | Impulso 3D | [impulso](src/games/impulso/) | [Manual](docs/games/IMPULSO.md) |
 | Voo de Estilingue | [estilingue](src/games/estilingue/) | [Manual](docs/games/ESTILINGUE.md) |
 | Oficina Orbital | [oficina-orbital](src/games/oficina-orbital/) | [Manual](docs/games/OFICINA-ORBITAL.md) |
+
+Os recursos gráficos compartilhados estão descritos em [Efeitos gráficos](docs/EFEITOS.md).
 
 ## Desenvolvimento
 

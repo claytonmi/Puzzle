@@ -539,6 +539,8 @@ const Bridges=(()=>{
     if(world===undefined){
       try{world=typeof createBridgeWorld==='function'?createBridgeWorld(width,height):null}
       catch(error){console.warn('WebGL indisponível',error);world=null}
+      // O fundo da montagem é desenhado uma vez. Refaça quando a foto do céu abrir.
+      world?.canvas.addEventListener('ceupronto',()=>{painted=-1;draw()});
     }
     return world?.render(l,state,unit());
   }

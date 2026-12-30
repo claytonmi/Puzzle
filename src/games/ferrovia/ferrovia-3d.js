@@ -15,8 +15,7 @@ function createSerraWorld(canvas){
     uniform vec2 lens;
     uniform mat4 model;
     uniform vec4 gear;
-    varying float localY;
-    varying vec3 p,n,c;
+    varying vec3 local,p,n,c;
     varying float mat;
     void main(){
       vec3 pos=point,dir=normal;
@@ -27,7 +26,7 @@ function createSerraWorld(canvas){
         pos.yz=axle*pos.yz+gear.zw;
         dir.yz=axle*dir.yz;
       }
-      localY=pos.y;
+      local=pos;
       p=(model*vec4(pos,1.)).xyz;n=mat3(model)*dir;c=tint;mat=surface;
       if(surface==3.)p+=view.xyz;
       if(surface==4.)p.xz+=normal.x*vec2(cos(view.w),-sin(view.w));
@@ -45,11 +44,13 @@ function createSerraWorld(canvas){
     uniform sampler2D sky,rock,grass,trees,locoColor,locoMetal;
     uniform vec4 enamel;
     uniform float cabLight;
-    varying float localY;
-    varying vec3 p,n,c;
+    uniform mat4 model;
+    varying vec3 local,p,n,c;
     varying float mat;
+    ${Efeitos3D.glsl}
     vec3 panorama(vec3 d){
-      return texture2D(sky,vec2(.5+atan(d.x,d.z)*.15915,.5-asin(clamp(d.y,-1.,1.))*.3183)).rgb;
+      vec3 foto=texture2D(sky,fxUV(d)).rgb;
+      return sqrt(min(fxDomo(foto*foto,d,env.x),vec3(1.)));
     }
     void main(){
       vec3 ray=normalize(p-view.xyz);
@@ -59,21 +60,29 @@ function createSerraWorld(canvas){
       vec3 sun=normalize(vec3(-.57,.76,.37));
       if(mat>2.5&&mat<3.5){
         vec3 col=panorama(ray)*mix(vec3(.17,.24,.43),vec3(1.05),day);
-        col+=pow(max(0.,dot(ray,sun)),32.)*vec3(.83,.63,.35);
         float a=atan(ray.x,ray.z);
         float h=.105+.071*sin(a*7.)+.033*cos(15.*a)+.017*sin(39.*a)+.008*cos(119.*a);
-        if(ray.y<h)col=mix(haze*.6,haze,.54+texture2D(rock,ray.xy*5.).x*.32);
+        if(ray.y<h)col=mix(haze*.6,haze,.46+texture2D(rock,ray.xy*5.).x*.32+.18*fxFractal(ray*34.).x);
         else col=mix(haze,col,smoothstep(0.,.38,ray.y));
         gl_FragColor=vec4(col,1.);return;
       }
       vec3 N=normalize(n+vec3(0.,.0001,0.));
       if(dot(N,ray)>0.)N=-N;
+      // O ruído usa a posição na peça e acompanha a composição em movimento.
+      float localY=local.y,freq=mat>9.5?9.:mat>7.5?2.4:mat>1.5&&mat<2.5?1.7:mat>.5&&mat<1.5?.62:14.;
+      vec4 grao=vec4(.5,0.,0.,0.);
+      float perto=mat>2.5&&mat<7.5||mat>14.5&&mat<15.5?0.:fxFoco(dist,freq);
+      if(perto>0.){
+        grao=fxFractal(local*freq);
+        float forca=mat>9.5?.035:mat>7.5?.4:mat>1.5&&mat<2.5?.2:mat>.5&&mat<1.5?.2+.3*smoothstep(.08,.5,1.-abs(N.y)):.06;
+        N=fxBump(N,mat3(model)*grao.yzw,forca*perto);
+        grao.x=mix(.5,grao.x,perto);
+      }
       float diffuse=max(0.,dot(N,sun));
       vec3 base=c;
       if(mat>9.5){
         vec3 reflection=reflect(ray,N);
         float fresnel=pow(1.-max(0.,dot(-ray,N)),3.);
-        vec3 skyTint=mix(vec3(.19,.205,.16),vec3(.68,.8,.92),smoothstep(-.38,.6,reflection.y));
         float metal=.7,rough=.34;
         vec3 glow=vec3(0.);
         if(mat<10.5){
@@ -105,19 +114,20 @@ function createSerraWorld(canvas){
         float bounce=.52+.14*N.y+.16*max(0.,dot(N,vec3(.64,.2,-.73)));
         float occlusion=smoothstep(-.1,1.5,localY);
         vec3 finish=base*(bounce+diffuse*vec3(.71,.66,.55));
-        finish+=skyTint*(.045+.23*fresnel+.17*metal)*(1.-rough*.68);
-        finish+=spec*vec3(1.,.89,.72)*(.93-.7*rough);
+        vec3 tom=mix(vec3(1.),clamp(base*1.7,0.,1.),metal);
+        finish=fxSoma(finish,tom*fxReflexo(reflection,rough)*(.03+.24*fresnel+.13*metal)*(1.-rough*.55));
+        finish+=spec*vec3(1.,.89,.72)*(.34-.28*rough);
         finish*=mix(.69,1.,occlusion)*mix(vec3(.18,.24,.39),vec3(1.),day);
         gl_FragColor=vec4(finish+glow,1.);return;
       }
       if(mat>.5&&mat<1.5){
         vec2 uv=vec2(p.x*.8+p.z*.6,p.y+p.z*.8-p.x*.6);
         vec3 turf=texture2D(grass,p.xz*.068).rgb;
-        turf*=.63+.79*texture2D(grass,p.xz*.015).g;
-        vec3 cliff=texture2D(rock,uv*.042).rgb;
+        turf*=(.63+.79*texture2D(grass,p.xz*.015).g)*(.78+.44*grao.x);
+        vec3 cliff=texture2D(rock,uv*.042).rgb*(.72+.56*grao.x);
         base*=mix(turf,cliff,smoothstep(.08,.52,1.-abs(N.y)));
       }else if(mat>1.5&&mat<2.5){
-        base*=.56+texture2D(rock,(p.xz+vec2(.45,.77)*p.y)*.37).r*.9;
+        base*=.46+texture2D(rock,(p.xz+vec2(.45,.77)*p.y)*.37).r*.9+.2*grao.x;
       }else if(mat>3.5&&mat<4.5){
         if(dist<6.0)discard;
         vec4 tree=texture2D(trees,c.xy);
@@ -126,7 +136,10 @@ function createSerraWorld(canvas){
         diffuse=.66;
       }else if(mat>4.5&&mat<5.5){
         vec2 ripple=texture2D(rock,p.xz*.062+env.z*.03).rg-.5;
-        vec3 r=reflect(ray,normalize(vec3(ripple.x*.34,1.,ripple.y*.3)));
+        vec3 onda=normalize(vec3(ripple.x*.34,1.,ripple.y*.3));
+        float calma=fxFoco(dist,1.);
+        if(calma>0.)onda=fxBump(onda,fxFractal(vec3(p.x*.55,env.z*.6,p.z*.85)).yzw,.07*calma);
+        vec3 r=reflect(ray,onda);
         base=mix(vec3(.035,.33,.38),panorama(r),.18+.49*pow(1.-abs(ray.y),3.));
       }else if(mat>5.5&&mat<6.5){
         base=mix(c,panorama(reflect(ray,N)),.35);
@@ -136,9 +149,9 @@ function createSerraWorld(canvas){
       float side=length(delta.xz-vec2(sin(light.w),cos(light.w))*front);
       float beam=env.y*(1.-.73*day)*smoothstep(-1.,3.,front)*(1.-smoothstep(4.,90.,front))*
         (1.-smoothstep(1.,3.5+front*.16,side+abs(delta.y+front*.045)*.66));
-      vec3 col=base*(vec3(.48,.54,.59)+vec3(.74,.66,.53)*diffuse)*mix(vec3(.2,.28,.48),vec3(1.),day);
-      if(mat<.5||mat>5.5)col+=day*.36*pow(max(dot(reflect(ray,N),sun),0.),33.);
-      if(mat>7.5&&mat<8.5)col=base*.18;
+      vec3 col=base*(vec3(.48,.54,.59)*(.68+.34*fxDifusa(N))+vec3(.74,.66,.53)*diffuse)*mix(vec3(.2,.28,.48),vec3(1.),day);
+      if(mat<.5||mat>5.5)col=fxSoma(col,day*fxBrilho(N,ray,.42,.05));
+      if(mat>7.5&&mat<8.5)col=base*(.06+.18*grao.x+.09*max(0.,dot(N,-ray)));
       col+=beam*(base+.095)*vec3(1.28,1.04,.67);
       if(mat>6.5&&mat<7.5)col=base;
       if(mat>8.5)col=base*(.6+.6*day);
@@ -240,6 +253,7 @@ function createSerraWorld(canvas){
   texture('grass',2,rescueTextures.grass);texture('trees',3,pineTexture());
   const colorMap=texture('locoColor',4);
   const metalMap=texture('locoMetal',5);
+  Efeitos3D.ligar(gl,program,6,-.57,.37);
   let vertices=[],place,route,material=0;
   function frame(p,roll=0){
     const a=cos(p.yaw),b=sin(p.yaw),h=p.grade||0,f=cos(roll),g=sin(roll);

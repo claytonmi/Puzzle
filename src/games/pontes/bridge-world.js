@@ -11,14 +11,14 @@ function createBridgeWorld(width,height,canvas=document.createElement('canvas'))
     gl.attachShader(program,s);gl.deleteShader(s);
   }
   shader(gl.VERTEX_SHADER,`
-    attribute vec3 pos,rgb;
+    attribute vec3 pos,rgb,norm;
     attribute float kind;
     uniform vec4 view;
     uniform vec2 orbit;
-    varying vec3 p,c;
+    varying vec3 p,c,n;
     varying float material,fog;
     void main(){
-      p=pos;c=rgb;material=kind;
+      n=norm;p=pos;c=rgb;material=kind;
       vec3 q=pos-vec3(view.xy,0.);
       float x=q.x*cos(orbit.x)-q.z*sin(orbit.x);
       float z=q.x*sin(orbit.x)+q.z*cos(orbit.x);
@@ -29,9 +29,14 @@ function createBridgeWorld(width,height,canvas=document.createElement('canvas'))
     }`);
   shader(gl.FRAGMENT_SHADER,`
     precision highp float;
-    varying vec3 p,c;
+    varying vec3 p,c,n;
     varying float material,fog;
     uniform float clock;
+    uniform vec4 view;
+    uniform vec2 orbit;
+    uniform sampler2D ceuFoto;
+    const vec3 sol=vec3(-.526,.804,.278);
+    ${Efeitos3D.glsl}
     float hash(vec2 v){
       vec3 a=fract(v.xyx*vec3(.1031,.1030,.0973));
       a+=dot(a,a.yzx+33.33);
@@ -44,12 +49,17 @@ function createBridgeWorld(width,height,canvas=document.createElement('canvas'))
     }
     void main(){
       vec3 color=c;
-      if(material>2.5){
-        float a=noise(p.xy*.16)+.45*noise(p.xy*.43)+.16*noise(p.xy*1.4);
-        color=mix(vec3(.83,.93,.98),vec3(.22,.59,.9),smoothstep(0.,19.,p.y));
-        color=mix(color,vec3(1.,.99,.95),smoothstep(.87,1.18,a)*.86);
+      vec3 olho=vec3(view.xy,0.)+view.z*vec3(sin(orbit.x)*cos(orbit.y),sin(orbit.y),cos(orbit.x)*cos(orbit.y));
+      vec3 ray=normalize(p-olho),N=normalize(n+vec3(0.,.00001,0.));
+      if(dot(N,ray)>0.)N=-N;
+      if(material>2.5&&material<3.5){
+        // O plano do fundo cobre uma janela larga do panorama, a partir do horizonte.
+        vec3 d=normalize(vec3(p.x*.030,.015+max(0.,p.y+2.)*.036,-1.));
+        vec3 foto=texture2D(ceuFoto,fxUV(d)).rgb;
+        color=sqrt(min(fxDomo(foto*foto,d,1.),vec3(1.)));
+        color=mix(color,vec3(.76,.88,.96),.7*(1.-smoothstep(.0,.2,d.y)));
         gl_FragColor=vec4(color,1.);return;
-      }else if(material>1.5){
+      }else if(material>1.5&&material<2.5){
         vec2 uv=p.xz;
         float ripple=noise(uv*vec2(4.,23.)+clock*.8);
         float wave=noise(uv*vec2(1.6,5.)-clock*.45+ripple*.35);
@@ -59,11 +69,24 @@ function createBridgeWorld(width,height,canvas=document.createElement('canvas'))
         color+=.72*smoothstep(.78,.98,ripple)*smoothstep(.4,.7,wave);
         color+=.17*(1.-smoothstep(.0,.045,abs(wave-.52)));
         color*=.69+.31*smoothstep(.36,.65,abs(p.z-.65));
+        vec3 onda=fxBump(vec3(0.,1.,0.),fxFractal(vec3(uv.x*1.5,clock*.6,uv.y*4.)).yzw,.10);
+        color=fxSoma(color*.92,.55*fxBrilho(onda,ray,.12,.03));
+      }else if(material>3.5){
+        // Madeira com veios ao longo da peça e aço escovado.
+        bool aco=material>4.5;
+        vec4 g=fxFractal(p*(aco?vec3(34.,34.,9.):vec3(9.,26.,20.)));
+        vec3 B=fxBump(N,g.yzw,aco?.10:.30);
+        color*=(aco?.9:.72)+(aco?.2:.56)*g.x+.85*(dot(B,sol)-dot(N,sol));
+        color=fxSoma(color,(aco?.8:.3)*fxBrilho(B,ray,aco?.35:.7,aco?.16:.04));
       }else if(material>.5){
         vec2 uv=p.xy+vec2(.49,.67)*p.z;
         float grain=noise(uv*5.)*.29+noise(uv*24.)*.21+noise(uv*90.)*.18;
-        color*=.64+grain;
-      }
+        // A cor já traz a luz da face. O bump acrescenta só a diferença de cada grão.
+        vec4 g=fxFractal(p*3.1),fino=fxRuido(p*17.);
+        vec3 B=fxBump(N,g.yzw+.45*fino.yzw,.44);
+        color*=.52+grain+.26*g.x+.9*(dot(B,sol)-dot(N,sol));
+        color*=.80+.24*fxDifusa(B);
+      }else color=fxSoma(color,.75*fxBrilho(N,ray,.22,.05));
       gl_FragColor=vec4(mix(color,vec3(.76,.88,.96),fog*.94),1.);
     }`);
   gl.linkProgram(program);
@@ -71,16 +94,28 @@ function createBridgeWorld(width,height,canvas=document.createElement('canvas'))
   gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
   const uniform=name=>gl.getUniformLocation(program,name);
   const view=uniform('view'),orbit=uniform('orbit'),clock=uniform('clock');
-  const attrs=['pos','rgb','kind'].map(n=>gl.getAttribLocation(program,n));
+  const attrs=['pos','rgb','kind','norm'].map(n=>gl.getAttribLocation(program,n));
+  Efeitos3D.ligar(gl,program,0,-.53,.28);
+  const foto=gl.createTexture(),imagem=new Image();
+  gl.uniform1i(uniform('ceuFoto'),1);
+  function enviarFoto(...dados){
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,foto);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,...dados);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  }
+  enviarFoto(1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([120,150,190,255]));
+  imagem.onload=()=>{if(!gl.isContextLost()){enviarFoto(gl.RGBA,gl.UNSIGNED_BYTE,imagem);canvas.dispatchEvent(new Event('ceupronto'))}};
+  imagem.src=rescueTextures.sky;
   const fixed=gl.createBuffer(),moving=gl.createBuffer();
   let data=[],material=0,level,staticSize=0;
   function tri(a,b,c,color){
     const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2];
     const u=c[0]-a[0],v=c[1]-a[1],w=c[2]-a[2];
     const nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u;
-    const light=material>=2?1:.66+.42*Math.abs((-.53*nx+.81*ny+.28*nz)/(Math.hypot(nx,ny,nz)||1));
+    const light=material===2||material===3?1:.66+.42*Math.abs((-.53*nx+.81*ny+.28*nz)/(Math.hypot(nx,ny,nz)||1));
     const r=(color>>16)*light/255,g=((color>>8)&255)*light/255,bv=(color&255)*light/255;
-    for(const p of [a,b,c])data.push(p[0],p[1],p[2],r,g,bv,material);
+    const k=1/(Math.hypot(nx,ny,nz)||1);
+    for(const p of [a,b,c])data.push(p[0],p[1],p[2],r,g,bv,material,nx*k,ny*k,nz*k);
   }
   function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col)}
   // Extrusão de um perfil no eixo de profundidade.
@@ -250,14 +285,14 @@ function createBridgeWorld(width,height,canvas=document.createElement('canvas'))
     gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
     attrs.forEach((id,i)=>{
       gl.enableVertexAttribArray(id);
-      gl.vertexAttribPointer(id,i===2?1:3,gl.FLOAT,false,28,i*12);
+      gl.vertexAttribPointer(id,i===2?1:3,gl.FLOAT,false,40,[0,12,24,28][i]);
     });
     gl.drawArrays(gl.TRIANGLES,0,count);
   }
   function upload(buffer,usage){
     gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),usage);
-    const count=data.length/7;data.length=0;return count;
+    const count=data.length/10;data.length=0;return count;
   }
   function render(l,s,unit){
     if(gl.isContextLost())return null;
@@ -277,12 +312,14 @@ function createBridgeWorld(width,height,canvas=document.createElement('canvas'))
     if(s){
       for(const {a,b,type,stress,broken} of s.bars){
         const color=broken||stress>.85?0xf33a22:stress>.65?0xffa81b:type==='wood'?0xc07738:0x559641;
+        material=type==='road'?0:type==='wood'?4:5;
         if(type==='road')asphalt(a.x,-a.y,b.x,-b.y,stress);
         else for(const z of [-.416,.416]){
           beam(a.x,-a.y,b.x,-b.y,z,.093,.082,color);
           beam(a.x,-a.y+.034,b.x,-b.y+.034,z,.021,.102,color);
         }
       }
+      material=0;
       for(const p of s.nodes.values()){
         box(p.x,-p.y-.064,0,.09,.103,.94,0x41474a);
         box(p.x,-p.y,.469,.123,.123,.048,p.loose?0xf72e28:0x85897a);
@@ -303,6 +340,6 @@ function createBridgeWorld(width,height,canvas=document.createElement('canvas'))
   }
   canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
   canvas.addEventListener('webglcontextrestored',()=>{renderer.render=createBridgeWorld(width,height,canvas).render});
-  const renderer={render};
+  const renderer={render,canvas};
   return renderer;
 }

@@ -626,6 +626,57 @@ const RIDGES = [ // parallax, base and swing height, colours, shape, tree line, 
   [0.22, 26, 11, ['#7f8f86', '#9aa49a'], 2, 0, 0.55],
   [0.42, 12, 7, ['#5f7050', '#7d8a6a'], 3, 1, 0.8],    // near hills with a tree line
 ];
+// Panorama HDRI da coletânea, ruído procedural e relevo por iluminação de normais. Tudo é desenhado
+// uma vez em imagens guardadas: o custo por quadro continua o mesmo.
+const skyPhoto = new Image();
+skyPhoto.onload = () => { skyKey = ''; };
+try { if (window.parent.panoramaCeu) skyPhoto.src = window.parent.panoramaCeu; } catch (_) { /* sem a foto, o céu fica no degradê */ }
+function noiseField(n, cells, octaves, seed) { // tileable value noise, n x n, about 0 to 1
+  const out = new Float32Array(n * n); let sum = 0;
+  for (let o = 0, amp = 1; o < octaves; o++, amp *= 0.5, cells *= 2) {
+    const R = prng(seed + o), v = Float32Array.from({ length: cells * cells }, R); sum += amp;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const u = x * cells / n, w = y * cells / n, i = u | 0, j = w | 0, a = smooth(u - i), b = smooth(w - j), i1 = (i + 1) % cells, j1 = (j + 1) % cells;
+      out[y * n + x] += amp * ((v[j * cells + i] * (1 - a) + v[j * cells + i1] * a) * (1 - b) + (v[j1 * cells + i] * (1 - a) + v[j1 * cells + i1] * a) * b);
+    }
+  }
+  return out.map(v => v / sum);
+}
+let reliefC = null;
+function reliefTile() { // bump map lit by the low sun on the right: grey 128 is flat ground
+  if (reliefC) return reliefC;
+  const n = 256, f = noiseField(n, 8, 5, 611); reliefC = makeCanvas(n, n);
+  const g = reliefC.getContext('2d'), img = g.createImageData(n, n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const dx = f[y * n + (x + 1) % n] - f[y * n + (x + n - 1) % n], dy = f[(y + 1) % n * n + x] - f[(y + n - 1) % n * n + x];
+    const nx = -dx * 9, ny = -dy * 9, l = (nx * 0.62 - ny * 0.52 + 0.59) / Math.hypot(nx, ny, 1), i = (y * n + x) * 4;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = 128 + (l - 0.59) * 190 + (f[y * n + x] - 0.5) * 70; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0); return reliefC;
+}
+function paintRelief(path, alpha, scale, ox, oy) { // the relief over what is already painted, tied to the strip
+  const p = ctx.createPattern(reliefTile(), 'repeat'); p.setTransform(new DOMMatrix([scale, 0, 0, scale * 0.7, ox, oy]));
+  ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = alpha; ctx.fillStyle = p; ctx.fill(path); ctx.restore();
+}
+const cloudPics = new Map();
+function cloudPicture(v, toSun) { // cumulus: billows from procedural noise, with the normals of that height lit by the sun
+  const key = v + '|' + toSun; if (cloudPics.has(key)) return cloudPics.get(key);
+  const w = 336, h = 144, n = 256, R = prng(v * 97 + 5), f = noiseField(n, 6, 5, v * 41 + 9), H0 = new Float32Array(w * h);
+  const balls = Array.from({ length: 13 }, (_, i) => { const r = 24 + R() * 30, x = 168 + (R() - 0.5) * (i < 5 ? 210 : 130); return [x, 100 - (i < 5 ? 4 : R() * 46), r]; });
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let k = 0; for (const [bx, by, r] of balls) { const d = 1 - ((x - bx) ** 2 + ((y - by) * 1.25) ** 2) / (r * r); if (d > 0) k = Math.max(k, Math.sqrt(d) * r / 50); }
+    const flat = smooth((118 - y) / 22), edge = smooth(Math.min(x, w - 1 - x, y) / 14); // a flat belly; nothing cut at the picture's border
+    H0[y * w + x] = (k - (1 - f[(y % n) * n + x % n]) * 0.95 + 0.12) * flat * edge;
+  }
+  const c = makeCanvas(w, h), g = c.getContext('2d'), img = g.createImageData(w, h);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x, a = smooth(H0[i] / 0.26); if (!a) continue;
+    const nx = -(H0[i + 1] - H0[i - 1]) * 9 * toSun, ny = -(H0[i + w] - H0[i - w]) * 9;
+    const l = Math.max(0, Math.min(1, 0.5 + (nx * 0.55 - ny * 0.6) / Math.hypot(nx, ny, 1.2) * 0.62 + (70 - y) / 260));
+    img.data[i * 4] = 158 + 97 * l; img.data[i * 4 + 1] = 164 + 84 * l; img.data[i * 4 + 2] = 184 + 46 * l; img.data[i * 4 + 3] = 255 * a;
+  }
+  g.putImageData(img, 0, 0); cloudPics.set(key, c); return c;
+}
 function drawSky() { // late-afternoon sky: deep blue overhead, warm haze at the horizon, a low sun
   const hi = Math.max(0, Math.min(1, (camY + tune.cam_ground_band) / maxAlt())), lo = PXR; // full resolution: copied 1:1, no smoothing work
   const key = W + '|' + PXR + '|' + Math.round(hi * 40);
@@ -633,6 +684,13 @@ function drawSky() { // late-afternoon sky: deep blue overhead, warm haze at the
     skyKey = key; skyC = makeCanvas(W * lo, H * lo);
     drawInto(skyC, lo, 0, 0, () => {
       ctx.fillStyle = grad(0, H, ['#46698a', '#6f90a8', '#a9b8b4', '#e4cc9a', '#eab57a']); ctx.fillRect(0, 0, W, H);
+      if (skyPhoto.naturalWidth) { // the real sky's clouds and light over the late-afternoon gradient; the sun of the photo sits on the game's sun
+        const ph = skyPhoto.naturalHeight, pw = skyPhoto.naturalWidth, sh = ph * 0.32, sw = Math.min(pw * 0.5, sh * W / H), px = Math.max(0, Math.min(pw - sw, pw * 0.596 - sw * 0.8));
+        ctx.globalAlpha = 0.85; ctx.globalCompositeOperation = 'overlay'; ctx.drawImage(skyPhoto, px, ph * 0.17, sw, sh, 0, 0, W, H);
+        ctx.globalAlpha = 0.34; ctx.globalCompositeOperation = 'screen'; ctx.drawImage(skyPhoto, px, ph * 0.17, sw, sh, 0, 0, W, H);
+        ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = grad(H * 0.45, H, ['rgba(234,196,140,0)', 'rgba(234,190,132,0.6)']); ctx.fillRect(0, H * 0.45, W, H * 0.55);
+      }
       const h = Math.round(hi * 40) / 40; // up high the sky turns deeper blue
       if (h > 0) { ctx.fillStyle = grad(0, H, [`rgba(28,58,108,${0.55 * h})`, `rgba(60,100,150,${0.3 * h})`]); ctx.fillRect(0, 0, W, H); }
     });
@@ -681,6 +739,8 @@ function ridge(par, base, amp, cols, s, trees, vpar, bottom = H) { // a range of
         ctx.lineTo(px, (top - h) * ppu);
       }
       ctx.lineTo(st.w + 12, depth); ctx.closePath(); ctx.fillStyle = grad((top - base - amp) * ppu, top * ppu, cols); ctx.fill();
+      ctx.clip(); const all = new Path2D(); all.rect(0, 0, st.w + 12, depth); // relief: fainter on the far ranges
+      paintRelief(all, 0.04 + 0.07 * s, 0.5 + 0.25 * s, 0, 0);
     });
   }
   const vis = Math.min(depth, bottom - sTop); if (vis <= 0) return;
@@ -697,14 +757,7 @@ function clouds(par, alpha, scale, base) { // cumulus: lit on the sun's side, gr
     if (y < -120 || y > H + 120 || x < -140 * s || x > W + 140 * s) continue;
     const toSun = sunX > x ? 1 : -1;
     const sp = sprite('cl|' + seed + '|' + toSun + '|' + scale, -112, -58, 224, 96, s * PXR, () => {
-      const bg = ctx.createRadialGradient(0, 6, 0, 0, 6, 80); bg.addColorStop(0, 'rgba(128,132,148,0.55)'); bg.addColorStop(1, 'rgba(128,132,148,0)');
-      ctx.save(); ctx.translate(0, 6); ctx.scale(1, 0.22); ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, 80, 0, 7); ctx.fill(); ctx.restore(); // the flat grey belly
-      for (let i = 0; i < 11; i++) {
-        const ox = (R() - 0.5) * 110, oy = -R() * 20 + (i < 4 ? 4 : 0), rx = 18 + R() * 24;
-        const g = ctx.createRadialGradient(ox + toSun * rx * 0.35, oy - rx * 0.45, rx * 0.05, ox, oy, rx);
-        g.addColorStop(0, '#fff8ea'); g.addColorStop(0.45, '#f1e5cf'); g.addColorStop(0.8, 'rgba(184,186,198,0.75)'); g.addColorStop(1, 'rgba(170,174,190,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(ox, oy, rx, rx * 0.72, 0, 0, 7); ctx.fill();
-      }
+      ctx.drawImage(cloudPicture(((seed % 6) + 6) % 6, toSun), -112, -58, 224, 96);
     });
     ctx.drawImage(sp.c, snap(x - 112 * s), snap(y - 58 * s), sp.c.width / PXR, sp.c.height / PXR); // 1:1 on the screen's pixels
   }
@@ -797,12 +850,14 @@ function drawLand(x0, x1, gy, SW) { // the land between world x0 and x1, in a st
       ctx.strokeStyle = B.furrow; ctx.lineWidth = 1; ctx.stroke(fur);
       ctx.fillStyle = 'rgba(30,36,18,0.18)'; ctx.fill(dots);
     }
+    const field = new Path2D(); field.rect(0, gy, SW, Hs - gy); paintRelief(field, B.props === 'snow' ? 0.22 : 0.34, 0.8, -x0 * ppu % 205, gy);
     ctx.fillStyle = grad(gy, Hs, ['rgba(255,230,180,0.12)', 'rgba(20,24,12,0.35)']); ctx.fillRect(0, gy, SW, Hs - gy);
     ctx.fillStyle = grad(gy, gy + 46, ['rgba(222,206,172,0.5)', 'rgba(222,206,172,0)']); ctx.fillRect(0, gy, SW, 46); // the far fields fade into the haze
     ctx.fillStyle = B.rim; ctx.fillRect(0, gy - 2, SW, 2.5); ctx.fillStyle = 'rgba(40,46,24,0.4)'; ctx.fillRect(0, gy + 0.5, SW, 1.5);
     // the hills: a profile the tanks climb, with rock strata drawn only where the hill stands above them
     const hill = new Path2D(); hill.moveTo(-6, gy + 1); for (const [px, py] of prof) hill.lineTo(px, py); hill.lineTo(SW + 6, gy + 1); hill.closePath();
     ctx.fillStyle = grad(Y(tune.terrain_height), gy, B.hill); ctx.fill(hill);
+    paintRelief(hill, B.props === 'snow' ? 0.28 : 0.42, 0.55, 0, 0);
     const strata = new Path2D();
     for (let h = 4; h < tune.terrain_height; h += 4.5) {
       const yh = Y(h); let pen = false;
