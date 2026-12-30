@@ -12,6 +12,8 @@ function createImpulsoScene(canvas){
     return t;
   }
   const metal=texture(impulsoMetal),grass=texture(rescueTextures.grass),rock=texture(rescueTextures.rock),sky=texture(rescueTextures.sky);
+  sky.generateMipmaps=false;sky.minFilter=T.LinearFilter;
+  const fx=Efeitos3D.tres(T,80,46);
   const group=(parent=scene)=>{const g=new T.Group();parent.add(g);return g};
   const pad=group(),craft=group(),routeObjects=group(),coast=group();
   const geometry=new Map(),mats=new Map();
@@ -46,6 +48,10 @@ function createImpulsoScene(canvas){
         shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
           'diffuseColor.rgb *= vec3(.28) + texture2D(map,vMapUv).rgb * 1.35;');
       };
+      // Relevo antes da câmera térmica, para o calor também mostrar o volume.
+      if(kind===3)fx.material(m,{freq:[9,3,9],bump:.10,f0:.24,rugosidade:.36,cor:.14});
+      else if(kind===0)fx.material(m,hex===ink?{freq:16,bump:.10,f0:.05,rugosidade:.55,cor:.12}:
+        {freq:8,bump:.025,f0:.05,rugosidade:.2,cor:.04});
       if(kind===1)thermal(m,.9,.16);
       else if(kind===2)thermal(m,.04,.85);
       else thermal(m,.13,.8);
@@ -78,10 +84,12 @@ function createImpulsoScene(canvas){
   }
   const gold=0xff8226,ink=0x1a2633,steel=0xa7b5bf,white=0xf1efe5,glow=0x6cfff3;
   const dome=add(scene,new T.SphereGeometry(5200,40,20),new T.ShaderMaterial({
-    side:T.BackSide,depthWrite:false,uniforms:{pan:{value:sky},air:{value:new T.Color()},irMode:infrared},
+    side:T.BackSide,depthWrite:false,uniforms:{...fx.uniforms,pan:{value:sky},air:{value:new T.Color()},irMode:infrared},
     vertexShader:'varying vec2 tex;varying vec3 ray; void main(){tex=uv;ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`uniform sampler2D pan;uniform vec3 air;uniform bool irMode;varying vec2 tex;varying vec3 ray;
-    void main(){vec3 sky=texture2D(pan,tex).rgb;
+    fragmentShader:`uniform sampler2D pan;uniform vec3 air;uniform bool irMode;varying vec2 tex;varying vec3 ray;${Efeitos3D.glsl}
+    void main(){vec3 olhar=normalize(ray);vec2 alvo=fxUV(olhar);
+      vec3 sky=texture2D(pan,vec2(alvo.x,1.-alvo.y)).rgb;
+      if(!irMode)sky=fxDomo(sky,olhar,1.);
       if(irMode){
         vec3 d=normalize(ray);
         float clouds=smoothstep(.14,.8,sky.r);
@@ -90,7 +98,7 @@ function createImpulsoScene(canvas){
         float disc=.72*(1.-smoothstep(.028,.031,moon));
         sky=vec3(.0018+.014*clouds+halo+disc);
       }
-      vec3 color=mix(air,sky*1.2,smoothstep(.47,.61,tex.y));
+      vec3 color=mix(air,sky,smoothstep(.47,.61,tex.y));
       // Acima da névoa, o horizonte desce e as nuvens ficam abaixo do foguete.
       float high=smoothstep(5000.,18000.,cameraPosition.y);
       if(high>0.){
@@ -285,7 +293,10 @@ function createImpulsoScene(canvas){
       diffuseColor.rgb*=.84+.43*texture2D(map,vMapUv*4.3).g;`);
   };
   const stoneMat=new T.MeshLambertMaterial({map:rock});
+  fx.material(terrainMat,{freq:.11,bump:.42,f0:0,rugosidade:1,cor:.22,mundo:true});
+  fx.material(stoneMat,{freq:3.2,bump:.4,f0:0,rugosidade:1,cor:.3});
   const sea=add(scene,new T.PlaneGeometry(7200,7200),new T.MeshPhongMaterial({color:0x2b8396,shininess:50}));
+  fx.material(sea.material,{freq:[.05,.05,.085],bump:.13,f0:.05,rugosidade:.14,cor:.12,mundo:true,onda:true});
   thermal(terrainMat,.04,.96);
   thermal(stoneMat,.085,.92);
   thermal(sea.material,.02,.32);
@@ -293,7 +304,7 @@ function createImpulsoScene(canvas){
   const chunks=new Map();
   let stage,goal,core,rings=[],blocks=[];
   function lighting(w){
-    infrared.value=w.night;
+    infrared.value=w.night;fx.uniforms.fxForca.value=w.night?0:1;
     const [haze,,,water,light]=themes[w.theme];
     scene.fog=new T.FogExp2(w.night?0x292929:haze,w.night ? .00063 : .00052);
     dome.material.uniforms.air.value.copy(scene.fog.color);
@@ -545,7 +556,7 @@ function createImpulsoScene(canvas){
     cloudGeo.setDrawRange(0,n);cloudMat.uniforms.pixels.value=canvas.height;
   }
   const dir=new V(),flat=new V(),look=new V(),tmp=new V();
-  let lastW=0,lastH=0,clock=0,scale=1,elapsed=0,frames=0,shopMode=false;
+  let slow=false,lastW=0,lastH=0,clock=0,scale=1,elapsed=0,frames=0,shopMode=false;
   function render(w,f,fit,angle,dt,eco){
     const shop=!f;
     if(w!==stage)resetStage(w);
@@ -555,11 +566,13 @@ function createImpulsoScene(canvas){
       shopMode=shop;
     }
     buildCraft(fit);
-    clock+=dt;
+    clock+=dt;fx.uniforms.fxTempo.value=clock*.5;
+    // Sem folga de desempenho, o grão procedural é o primeiro a sair.
+    fx.uniforms.fxDetalhe.value=eco||slow?0:1;
     const width=canvas.clientWidth||1,height=canvas.clientHeight||1;
     elapsed+=dt;frames++;
     if(elapsed>1.7){
-      if(frames/elapsed<28)scale=Math.max(.66,scale-.17);
+      if(frames/elapsed<28){scale=Math.max(.66,scale-.17);if(scale<.7)slow=true}
       else if(frames/elapsed>48)scale=Math.min(1,scale+.17);
       elapsed=frames=0;
     }
@@ -651,7 +664,7 @@ function createImpulsoScene(canvas){
       if(o.geometry)o.geometry.dispose();
       if(o.material)o.material.dispose();
     });
-    for(const a of [metal,grass,rock,sky,noise,...geometry.values(),...mats.values()])a.dispose();
+    for(const a of [fx,metal,grass,rock,sky,noise,...geometry.values(),...mats.values()])a.dispose();
     stoneMat.dispose();
     // A coletânea reutiliza o mesmo canvas ao reabrir o jogo.
     const gl=renderer.getContext();

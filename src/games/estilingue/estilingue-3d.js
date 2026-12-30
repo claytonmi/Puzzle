@@ -7,13 +7,21 @@ function criarCenaEstilingue(canvas){
   const sun=new T.DirectionalLight(0xfff0db,2.08);
   sun.position.set(45,70,-25);
   scene.add(new T.HemisphereLight(0xe2eeff,0xadbac1,1.41),sun);
+  const fx=Efeitos3D.tres(T,45,-25);
   const materials=new Map(),geos=new Map(),white=0xfff9ec,red=0xf04437,blue=0x174a88,ink=0x102942,yellow=0xffb729;
   const group=(parent=scene)=>{const g=new T.Group();parent.add(g);return g};
   function geo(key,make){if(!geos.has(key))geos.set(key,make());return geos.get(key)}
+  // Relevo e reflexo por acabamento: tábuas, aço, alumínio, vidro e grafite.
+  const plank={freq:[1.7,22,26],bump:.34,f0:.03,rugosidade:.8,cor:.55};
+  const finish={0x675041:{...plank,freq:[20,2,20]},
+    0x465360:{freq:9,bump:.13,f0:.14,rugosidade:.5,cor:.2},0x8a959a:{freq:[30,4,30],bump:.09,f0:.3,rugosidade:.36},
+    0xb1bbc2:{freq:[24,24,5],bump:.05,f0:.42,rugosidade:.2},0x183244:{bump:0,f0:.16,rugosidade:.04,cor:0},
+    0x415262:{freq:18,bump:.06,f0:.09,rugosidade:.4},0xe1e5e6:{freq:7,bump:.02,f0:.055,rugosidade:.18,cor:.03}};
+  for(const c of [0x94816b,0x83715d,0x988574,0x8d7c6b,0x766451])finish[c]=plank;
   function mat(color,shine=false){
     const key=color+'_'+shine;
     if(!materials.has(key))materials.set(key,shine?new T.MeshBasicMaterial({color}):
-      new T.MeshPhongMaterial({color,specular:0x3d4548,shininess:32,side:T.DoubleSide}));
+      fx.material(new T.MeshPhongMaterial({color,specular:0x3d4548,shininess:32,side:T.DoubleSide}),finish[color]||{bump:.03,f0:.045,rugosidade:.3,cor:.04}));
     return materials.get(key);
   }
   function mesh(g,geometry,color,x,y,z,w,h,d,lit=false){
@@ -54,14 +62,16 @@ function criarCenaEstilingue(canvas){
     }
   }
   const skyMap=new T.TextureLoader().load(rescueTextures.sky);
-  skyMap.colorSpace=T.SRGBColorSpace;
+  skyMap.colorSpace=T.SRGBColorSpace;skyMap.wrapS=T.RepeatWrapping;
+  skyMap.generateMipmaps=false;skyMap.minFilter=T.LinearFilter;
   const sky=new T.Mesh(new T.SphereGeometry(1300,40,20),new T.ShaderMaterial({
-    side:T.BackSide,depthWrite:false,uniforms:{skyMap:{value:skyMap},haze:{value:new T.Color(fog)}},
-    vertexShader:'varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`varying vec2 st;uniform sampler2D skyMap;uniform vec3 haze;
+    side:T.BackSide,depthWrite:false,uniforms:{...fx.uniforms,skyMap:{value:skyMap},haze:{value:new T.Color(fog)}},
+    vertexShader:'varying vec3 st;void main(){st=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec3 st;uniform sampler2D skyMap;uniform vec3 haze;${Efeitos3D.glsl}
       void main(){
-        vec3 clouds=texture2D(skyMap,vec2(st.x,.52+(st.y-.5)*1.45)).rgb;
-        gl_FragColor=vec4(mix(haze,clouds*vec3(1.,1.11,1.19),smoothstep(.48,.59,st.y)),1.);
+        vec3 ray=normalize(st);vec2 uv=fxUV(ray);
+        vec3 clouds=fxDomo(texture2D(skyMap,vec2(uv.x,1.-uv.y)).rgb,ray,1.);
+        gl_FragColor=vec4(mix(haze,clouds,smoothstep(-.02,.2,ray.y)),1.);
         #include <colorspace_fragment>
       }`
   }));sky.renderOrder=-2;scene.add(sky);
@@ -75,10 +85,10 @@ function criarCenaEstilingue(canvas){
   noise.wrapS=noise.wrapT=T.RepeatWrapping;
   noise.magFilter=noise.minFilter=T.LinearFilter;noise.needsUpdate=true;
   const water=new T.Mesh(new T.PlaneGeometry(13000,13000),new T.ShaderMaterial({
-    uniforms:{t:{value:0},haze:{value:new T.Color(fog)},waves:{value:noise},skyMap:{value:skyMap}},
+    uniforms:{...fx.uniforms,t:{value:0},haze:{value:new T.Color(fog)},waves:{value:noise},skyMap:{value:skyMap}},
     vertexShader:`varying vec3 pt;void main(){pt=(modelMatrix*vec4(position,1.)).xyz;
       gl_Position=projectionMatrix*viewMatrix*vec4(pt,1.);}`,
-    fragmentShader:`varying vec3 pt;uniform float t;uniform vec3 haze;uniform sampler2D waves,skyMap;
+    fragmentShader:`varying vec3 pt;uniform float t;uniform vec3 haze;uniform sampler2D waves,skyMap;${Efeitos3D.glsl}
       void main(){
         vec2 p=pt.xz;vec3 eye=cameraPosition-pt;
         float dist=length(eye);eye/=dist;
@@ -87,14 +97,17 @@ function criarCenaEstilingue(canvas){
         vec2 c=texture2D(waves,p*vec2(.026,.08)-b*.005-vec2(.009,.02)*t).rg-.5;
         vec2 slope=a*.22+b*.32*(1.-smoothstep(45.,170.,dist))+c*.19*(1.-smoothstep(9.,58.,dist));
         vec3 n=normalize(vec3(slope.x,1.,slope.y));
-        vec3 ray=reflect(-eye,n);
-        vec3 sky=texture2D(skyMap,vec2(atan(ray.z,ray.x)*.15915+.5,.54+abs(ray.y)*.41)).rgb;
+        // Marolas procedurais sobre as ondas longas, só onde ainda cabem na tela.
+        float calma=fxFoco(dist,1.7);
+        if(calma>0.)n=fxBump(n,fxFractal(vec3(p.x*.9,t*.7,p.y*1.5)).yzw,.085*calma);
+        vec3 ray=reflect(-eye,n);ray.y=abs(ray.y);
+        vec2 alvo=fxUV(ray);
+        vec3 sky=texture2D(skyMap,vec2(alvo.x,1.-alvo.y)).rgb*1.3;
         float fres=.057+.8*pow(1.-max(.0,dot(n,eye)),4.);
         vec2 depths=texture2D(waves,p*.000027+a*.00015).rg-.5;
         vec3 sea=mix(vec3(.009,.066,.106),vec3(.012,.197,.201),.5+.44*depths.x+.25*depths.y+a.x*.18);
         vec3 surface=mix(sea,sky*.93+.04,fres);
-        float shine=max(0.,dot(ray,normalize(vec3(.43,.53,-.8))));
-        surface+=vec3(1.,.93,.79)*(.24*pow(shine,24.)+1.32*pow(shine,380.));
+        surface+=min(max(fxHDR(ray,1.)-1.4,0.)*.02,vec3(.75));
         float horizon=680.+4.5*cameraPosition.y;
         gl_FragColor=vec4(mix(surface,haze,smoothstep(80.,horizon,dist)),1.);
         #include <colorspace_fragment>
@@ -170,24 +183,6 @@ function criarCenaEstilingue(canvas){
     return mesh(parent,geometry,color,0,0,0,1,1,1);
   }
   const alloy=0xb1bbc2,seal=0x293744,glass=0x183244,graphite=0x415262;
-  // O reflexo usa o mesmo céu da cena, sem uma segunda renderização.
-  for(const c of [alloy,glass,graphite,0xe1e5e6,0xd89319,0x952827,0x153552,0x226159]){
-    const material=mat(c);
-    material.shininess=c===glass?94:58;
-    material.specular.setHex(c===glass?0xe1edf1:0x717577);
-    material.onBeforeCompile=shader=>{
-      shader.uniforms.panorama={value:skyMap};
-      shader.uniforms.gloss={value:c===glass?.56:c===alloy?.26:.075};
-      shader.fragmentShader='uniform sampler2D panorama; uniform float gloss;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-        vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
-        vec2 uvSky=vec2(atan(ray.z,ray.x)*.159155+.5,asin(clamp(ray.y,-1.,1.))*.31831+.5);
-        vec3 env=mix(vec3(.026,.05,.065),texture2D(panorama,uvSky).rgb,smoothstep(-.08,.11,ray.y));
-        float fresnel=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.);
-        outgoingLight=mix(outgoingLight,env,gloss*(.55+.45*fresnel)+.13*fresnel);
-        #include <opaque_fragment>
-      `);
-    };
-  }
   function buildPlane(d){
     const k=d.kit,b=d.body,spec=M.stats(d);
     const key=b+JSON.stringify(k)+'/'+d.tank;
@@ -371,23 +366,29 @@ function criarCenaEstilingue(canvas){
   }
   const stone=landscapeMap(rescueTextures.rock),grass=landscapeMap(rescueTextures.grass);
   const groundMat=new T.ShaderMaterial({
-    uniforms:{cliff:{value:stone},grass:{value:grass},mist:{value:new T.Color(fog)}},
+    uniforms:{...fx.uniforms,cliff:{value:stone},grass:{value:grass},mist:{value:new T.Color(fog)}},
     vertexShader:`varying vec3 p,n;
       void main(){
         p=(modelMatrix*vec4(position,1.)).xyz;
         n=normalize(mat3(modelMatrix)*normal);
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
       }`,
-    fragmentShader:`varying vec3 p,n;uniform vec3 mist;uniform sampler2D grass,cliff;
+    fragmentShader:`varying vec3 p,n;uniform vec3 mist;uniform sampler2D grass,cliff;${Efeitos3D.glsl}
       void main(){
         vec3 N=normalize(n);
+        float longe=length(cameraPosition-p),perto=fxFoco(longe,.42);
+        vec4 grao=vec4(.5,0.,0.,0.);
+        if(perto>0.){grao=fxFractal(p*.42);grao.x=mix(.5,grao.x,perto);}
+        vec3 B=fxBump(N,grao.yzw,(.2+.4*(1.-smoothstep(.56,.86,N.y)))*perto);
+        if(longe<1100.)B=fxBump(B,fxRuido(p*.085).yzw,.32*(1.-smoothstep(600.,1100.,longe)));
         vec2 uv=p.xz*.049+p.y*vec2(.014,.029);
         vec3 stones=texture2D(cliff,uv).rgb*.72;
         vec3 plants=texture2D(grass,uv*1.4).rgb*vec3(.41,.83,.55);
         vec3 land=mix(stones,plants,smoothstep(.56,.83,N.y));
         land=mix(vec3(.41,.33,.21),land,smoothstep(.28,2.1,p.y));
-        land*=.4+.78*max(0.,dot(N,normalize(vec3(.5,.8,-.34))));
-        float dist=length(cameraPosition-p);
+        land*=.74+.52*grao.x;
+        land*=.42*fxDifusa(B)+.86*max(0.,dot(B,normalize(vec3(.5,.8,-.34))));
+        float dist=longe;
         float horizon=680.+4.5*cameraPosition.y;
         gl_FragColor=vec4(mix(land,mist,smoothstep(45.,horizon,dist)),1.);
         #include <colorspace_fragment>
@@ -475,7 +476,11 @@ function criarCenaEstilingue(canvas){
     const ready=!f&&!shop,release=mode==='release';
     clock+=dt;elapsed+=dt;frames++;
     if(elapsed>1.75){
-      if(frames/elapsed<27)scale=Math.max(.62,scale-.16);
+      if(frames/elapsed<27){
+        scale=Math.max(.62,scale-.16);
+        // O grão das peças sai quando a resolução mínima ainda não basta.
+        if(scale<.65)fx.uniforms.fxDetalhe.value=0;
+      }
       else if(frames/elapsed>49)scale=Math.min(1,scale+.16);
       elapsed=frames=0;
     }
@@ -595,7 +600,7 @@ function criarCenaEstilingue(canvas){
   function dispose(){
     const gs=new Set(geos.values()),ms=new Set(materials.values());
     scene.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)ms.add(o.material)});
-    for(const o of [...gs,...ms,skyMap,stone,grass,noise])o.dispose();
+    for(const o of [...gs,...ms,fx,skyMap,stone,grass,noise])o.dispose();
     const gl=renderer.getContext();renderer.resetState();renderer.dispose();
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);

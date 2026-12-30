@@ -8,9 +8,13 @@ function oficinaCena(canvas){
   const rim=new T.DirectionalLight(0x63cfff,2);rim.position.set(-6,3,-7);
   scene.add(lamp,rim,new T.HemisphereLight(0xf1f8ff,0x667692,1.8));
   const white=0xe4ebee,blue=0x146889,ink=0x17273e,orange=0xff702a,metal=0x758ba0,teal=0x4dfbe4;
+  const fx=Efeitos3D.tres(T,8,6);
   function group(parent=scene){const o=new T.Group();parent.add(o);return o}
   function mesh(parent,geometry,color,x,y,z,basic=false){
-    const mat=basic?new T.MeshBasicMaterial({color}):new T.MeshPhongMaterial({color,shininess:50});
+    const mat=basic?new T.MeshBasicMaterial({color}):fx.material(new T.MeshPhongMaterial({color,shininess:50}),
+      color===metal?{freq:[26,5,26],bump:.09,f0:.34,rugosidade:.34,cor:.12}:
+      color===ink?{freq:22,bump:.16,f0:.05,rugosidade:.62,cor:.2}:
+      {freq:13,bump:.035,f0:.05,rugosidade:.24,cor:.05});
     const o=new T.Mesh(geometry,mat);parent.add(o);o.position.set(x,y,z);return o;
   }
   const box=(g,x,y,z,w,h,d,c)=>mesh(g,new T.BoxGeometry(w,h,d),c,x,y,z);
@@ -22,9 +26,21 @@ function oficinaCena(canvas){
   }
   const craft=group(),pad=group(),station=group(),stars=group(),released=group();
   const panorama=new T.TextureLoader().load(rescueTextures.sky);
-  panorama.colorSpace=T.SRGBColorSpace;
-  const skyDome=new T.Mesh(new T.SphereGeometry(8100,36,20),new T.MeshBasicMaterial({
-    map:panorama,side:T.BackSide,transparent:true,depthWrite:false
+  panorama.colorSpace=T.SRGBColorSpace;panorama.wrapS=T.RepeatWrapping;
+  panorama.generateMipmaps=false;panorama.minFilter=T.LinearFilter;
+  const skyDome=new T.Mesh(new T.SphereGeometry(8100,36,20),new T.ShaderMaterial({
+    side:T.BackSide,transparent:true,depthWrite:false,
+    uniforms:{...fx.uniforms,foto:{value:panorama},opaco:{value:1}},
+    vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec3 d;uniform sampler2D foto;uniform float opaco;${Efeitos3D.glsl}
+      void main(){
+        vec3 ray=normalize(d);vec2 uv=fxUV(ray);
+        vec3 cor=fxDomo(texture2D(foto,vec2(uv.x,1.-uv.y)).rgb,ray,1.);
+        // A curvatura do planeta deixa ver abaixo do horizonte, onde o panorama espelha as nuvens.
+        cor=mix(vec3(.30,.42,.56),cor,smoothstep(-.02,.14,ray.y));
+        gl_FragColor=vec4(cor,opaco);
+        #include <colorspace_fragment>
+      }`
   }));
   skyDome.renderOrder=-1;scene.add(skyDome);
   const grid=new T.GridHelper(120,60,0x84dbde,0x32516a);pad.add(grid);
@@ -43,18 +59,66 @@ function oficinaCena(canvas){
   sGeo.setAttribute('position',new T.Float32BufferAttribute(coords,3));
   stars.add(new T.Points(sGeo,new T.PointsMaterial({color:0xbfdafa,size:1.55,sizeAttenuation:false})));
   function globe(lunar){
-    const geom=new T.SphereGeometry(1,128,80),pos=geom.attributes.position,cols=[];
-    for(let i=0;i<pos.count;i++){
-      const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
-      const a=Math.sin(x*11+3*Math.cos(y*9))+Math.sin(y*13+z*6)+.4*Math.cos(z*31-x*5)+.26*Math.sin(y*45+x*37);
-      const cloud=Math.sin(x*22+y*21+Math.cos(z*7)*5)+Math.sin(y*53+z*21)+Math.sin(31*z+8*x);
-      const c=new T.Color(lunar?0xb9b8b7:a>.48?0x39846c:0x115caa);
-      c.multiplyScalar(.88+a*.14);
-      if(!lunar)c.lerp(new T.Color(0xd4f4ff),M.clamp((cloud-1.18)*.7+Math.max(0,Math.abs(z)-.84)*6,0,1));
-      cols.push(c.r,c.g,c.b);
-    }
-    geom.setAttribute('color',new T.Float32BufferAttribute(cols,3));
-    const o=mesh(scene,geom,0xffffff,0,0,0);o.material.vertexColors=true;return o;
+    // Relevo, mares, crateras e nuvens calculados por pixel. As oitavas finas
+    // aparecem aos poucos conforme a nave se aproxima da superfície.
+    const mat=new T.MeshPhongMaterial({color:0xffffff,shininess:lunar?4:40,specular:lunar?0x080808:0x38444c});
+    mat.customProgramCacheKey=()=>lunar?'lua-fx':'planeta-fx';
+    mat.onBeforeCompile=shader=>{
+      Object.assign(shader.uniforms,fx.uniforms);
+      shader.vertexShader='varying vec3 astro;varying float raioAstro;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nastro=position;raioAstro=length(modelMatrix[0].xyz);');
+      shader.fragmentShader='varying vec3 astro;varying float raioAstro;uniform float fxTempo;uniform mat3 normalMatrix;\n'+
+        shader.fragmentShader.replace('#include <common>','#include <common>\n'+Efeitos3D.glsl+`
+        vec4 terreno(vec3 q,float dist){
+          vec4 soma=vec4(0.);float f=3.,a=.5;
+          for(int i=0;i<9;i++){
+            float k=a*(1.-smoothstep(120.,420.,dist*f));
+            if(k<=0.)break;
+            vec4 n=fxRuido(q*f+float(i)*13.7);
+            // O gradiente cresce mais devagar que a frequência para as oitavas finas não dominarem.
+            soma+=vec4(k*(n.x-.5),k*n.yzw*pow(f,.55));f*=2.07;a*=.5;
+          }
+          return soma;
+        }`+(lunar?`
+        vec4 crateras(vec3 q,float f){
+          // Uma cratera por célula: fundo plano, borda alta e queda suave.
+          vec3 c=q*f,i=floor(c),centro=i+.5+.26*(vec3(fxHash(i),fxHash(i+7.),fxHash(i+19.))-.5);
+          float r=.13+.2*fxHash(i+31.);vec3 v=c-centro;float d=length(v)/r;
+          float dentro=smoothstep(.45,.95,d)*(1.-smoothstep(.95,1.02,d)),fora=smoothstep(.98,1.05,d)*(1.-smoothstep(1.05,1.45,d));
+          return vec4(-.5*(1.-smoothstep(.6,.95,d))+.5*fora,normalize(v+.0001)*(dentro-.55*fora));
+        }`:''))
+        .replace('#include <color_fragment>',`#include <color_fragment>
+          vec3 q=normalize(astro);
+          float perto=length(vViewPosition)/raioAstro;
+          vec4 solo=terreno(q,perto);
+          vec3 inclina=solo.yzw;float forca=.5;`+(lunar?`
+          vec4 c1=crateras(q,5.),c2=crateras(q+3.1,13.),c3=crateras(q+9.4,37.);
+          float fino=1.-smoothstep(4.,14.,perto*37.*.25);
+          inclina=inclina*.6+c1.yzw*.9+c2.yzw*.8+c3.yzw*.7*fino;
+          float mar=smoothstep(-.02,.16,terreno(q*.5+4.,perto).x);
+          diffuseColor.rgb=mix(vec3(.50,.49,.48),vec3(.24,.24,.25),mar)*(1.+.8*solo.x+.22*(c1.x+c2.x+c3.x*fino));`:`
+          float terra=smoothstep(.015,.045,solo.x),alto=smoothstep(.06,.26,solo.x);
+          float polo=smoothstep(.80,.90,abs(q.z)+solo.x*.35);
+          vec3 mar=mix(vec3(.006,.052,.16),vec3(.02,.21,.30),smoothstep(-.10,.03,solo.x));
+          vec3 chao=mix(vec3(.055,.15,.05),vec3(.27,.20,.10),smoothstep(-.1,.2,fxRuido(q*5.+2.).x-.5+alto*.3));
+          chao=mix(chao,vec3(.42,.38,.33),alto*.7);
+          diffuseColor.rgb=mix(mix(mar,chao,terra),vec3(.80,.87,.92),polo);
+          vec3 vento=q*vec3(4.2,4.2,8.)+fxTempo*.006;
+          vec4 torce=fxFractal(vento*.7);
+          float nuvem=smoothstep(.52,.72,fxFractal(vento+torce.yzw*.35).x
+            +.16*(fxFractal(vento*7.+torce.yzw).x-.5)+.09*(fxFractal(vento*45.).x-.5));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92),nuvem*.88);
+          forca=.42*max(terra,polo)*(1.-nuvem);`))
+        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+          normal=fxBump(normal,normalMatrix*inclina*raioAstro,forca);`)
+        .replace('#include <specularmap_fragment>',lunar?'float specularStrength=0.;':
+          'float specularStrength=(1.-terra)*(1.-nuvem)*(1.-polo);')
+        .replace('#include <opaque_fragment>',(lunar?'':`
+          // Atmosfera fina e azulada na borda iluminada.
+          float borda=pow(1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),3.);
+          outgoingLight+=vec3(.16,.38,.75)*borda*.55;`)+'\n#include <opaque_fragment>');
+    };
+    const o=new T.Mesh(new T.SphereGeometry(1,128,80),mat);scene.add(o);return o;
   }
   const planet=globe(false),moon=globe(true);
   let flames=[],bounds=[],height=8,key='',stationKey='';
@@ -227,7 +291,10 @@ function oficinaCena(canvas){
     craft.visible=!viewStation;
     planet.visible=!!f||viewStation;moon.visible=!!f;
     skyDome.visible=!!f&&altitude<18000;
-    skyDome.material.opacity=.88*(1-T.MathUtils.smoothstep(altitude,1500,18000));
+    skyDome.material.uniforms.opaco.value=.88*(1-T.MathUtils.smoothstep(altitude,1500,18000));
+    // Fora da atmosfera, o céu quase não aparece nos reflexos.
+    fx.uniforms.fxForca.value=viewStation?.3:f?1-.7*T.MathUtils.smoothstep(altitude,1500,18000):.8;
+    fx.uniforms.fxTempo.value=performance.now()*.001;
     stars.visible=viewStation||!!f&&altitude>12000;
     station.visible=viewStation;
     scene.background.copy(f?sky:work);
@@ -272,5 +339,5 @@ function oficinaCena(canvas){
     }
     renderer.render(scene,camera);
   }
-  return {render,zones,dispose(){panorama.dispose();clear(scene);renderer.dispose()}};
+  return {render,zones,dispose(){fx.dispose();panorama.dispose();clear(scene);renderer.dispose()}};
 }
