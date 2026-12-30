@@ -1,6 +1,37 @@
 # Clube Puzzle
 
-Coletânea com dez jogos em HTML, CSS e JavaScript. O aplicativo Android carrega os mesmos arquivos em uma WebView.
+Dez jogos em um só lugar, para jogar no navegador ou no Android, sem internet e sem instalar dependências. Tem voo, trem, foguete, construção de pontes e quebra-cabeças, tudo em HTML, CSS e JavaScript.
+
+## Conheça alguns jogos
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/apresentacao/brigada-aerea.jpg" alt="Avião amarelo e vermelho na pista, entre dois hangares e diante de montanhas nevadas">
+      <h3>Brigada Aérea</h3>
+      <p>Decole de avião ou helicóptero, colete água no lago e apague os incêndios na floresta. Há também missões de resgate de trilheiros.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/apresentacao/impulso-3d.jpg" alt="Foguete subindo por um vale verde em direção a um anel turquesa">
+      <h3>Impulso 3D</h3>
+      <p>Lance o foguete, atravesse os anéis e acerte o alvo no fim do vale. Com os prêmios, melhore cinco tipos de peça em 20 fases, algumas com visão noturna.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/apresentacao/controle-ferroviario.jpg" alt="Locomotiva a vapor verde parada ao lado de uma plataforma na serra">
+      <h3>Controle Ferroviário</h3>
+      <p>Conduza trens de carga e de passageiros pela serra. Controle a tração e o freio, atenda as plataformas e respeite os limites de velocidade.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/apresentacao/voo-de-estilingue.jpg" alt="Avião de papel preso a um estilingue em um píer, com ilhas e anéis à frente">
+      <h3>Voo de Estilingue</h3>
+      <p>Comece com um avião de papel, estique o elástico e voe cada vez mais longe. Compre asas, motores e novos aviões ao longo de 20 metas.</p>
+    </td>
+  </tr>
+</table>
+
+A coletânea também tem Puzzle Jam Buss, Sudoku de Gatos, Céu de Fogo, Quebra-cabeça, Pontes do Vale e Oficina Orbital. Veja a [lista completa](#jogos).
 
 ## Jogar
 
